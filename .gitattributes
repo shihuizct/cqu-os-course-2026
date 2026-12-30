@@ -1,0 +1,4 @@
+# 串口、镜像与 ELF 是原始字节或调试产物，禁止 Git 换行转换
+*.uart binary
+*.bin binary
+*.elf binary

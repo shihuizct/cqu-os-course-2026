@@ -8,7 +8,7 @@
 | 阶段 | 覆盖用例 | 结论（本机实测） | 说明文件 |
 |---|---|---|---|
 | 0 环境与基线 | 全部 12 例 + 4 个断点 | 12 行 PASS；4 个断点现场与指导书一致 | [阶段0-环境与基线/README.md](阶段0-环境与基线/README.md) |
-| 1 启动与输出 | lab1、lab2 | PASS；lab1 输出 29 字节 `AArch64 Bare Metal [OS-L1]\r\n`；lab2 截断 511 + `rc=0`；附加：组号标记、长度边界 0~513 | [阶段1-启动与输出/README.md](阶段1-启动与输出/README.md) |
+| 1 启动与输出 | lab1、lab2 | PASS；lab1 输出 28 字节 `AArch64 Bare Metal [OS-L1]\r\n`（`out_str` 数组 29 字节，含结尾 NUL）；lab2 截断 511 + `rc=0`；附加：组号标记、长度边界 0~513 | [阶段1-启动与输出/README.md](阶段1-启动与输出/README.md) |
 | 2 异常与系统调用 | lab4 | PASS；ESR=`0x56000000` EC=15，ELR `0x40200174/0x4020017c`，x8=1/99 | [阶段2-异常与系统调用/README.md](阶段2-异常与系统调用/README.md) |
 | 3 Tick 计时 | lab5、lab5c | PASS；1000 Hz 实测 853.74 ticks/s，500 Hz 实测 448.00 ticks/s | [阶段3-Tick计时/README.md](阶段3-Tick计时/README.md) |
 | 4 任务与调度 | lab6、lab6c | PASS；`1×10→2×10` ↔ `2×10→1×10`，2 次 exit + IDLE | [阶段4-任务与调度/README.md](阶段4-任务与调度/README.md) |

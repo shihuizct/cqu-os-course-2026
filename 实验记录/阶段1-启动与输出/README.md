@@ -49,7 +49,7 @@ timeout 3 bash tools/qemu.sh $EXT/build2/miniEuler.elf
 ### lab1
 
 - `results_1_2.txt`：`PASS lab1 serial checks`。
-- 串口原始字节（`out/lab1/serial.uart`，29 字节）：
+- 串口原始字节（`out/lab1/serial.uart`，28 字节）：
 
 ```text
 41 41 72 63 68 36 34 20 … 5b 4f 53 2d 4c 31 5d 0d 0a
@@ -57,7 +57,7 @@ timeout 3 bash tools/qemu.sh $EXT/build2/miniEuler.elf
 ```
 
 - ELF 头：`Class ELF64`，`Machine AArch64`，`Type EXEC`，入口 `0x40200000`，2 个程序头；唯一 LOAD 段 `VirtAddr=PhysAddr=0x40200000`，`MemSiz=0x20178`，无 `INTERP`（`out/lab1/elf.txt`）。
-- 关键符号：`__text_start=0x40200000 = OsElxState`，`main=0x402000d8`，`out_str=0x40220148`（29 字节，位于 `.data`），`__os_sys_sp_end=0x40220140`，`EXITLOOP=0x40200110`。
+- 关键符号：`__text_start=0x40200000 = OsElxState`，`main=0x402000d8`，`out_str=0x40220148`（数组 29 字节，位于 `.data`，含结尾 NUL；实际发送 28 字节），`__os_sys_sp_end=0x40220140`，`EXITLOOP=0x40200110`。
 - 启动路径（`asm.txt`）：
   - `OsElxState`（`0x40200000`）第一条指令 `mrs x6, currentel`，若为 EL1（`w6==4`）直接 `b.eq Start`；否则走 `OsEl2Entry`（配 `HCR_EL2/CPTR_EL2` 等）→ `OsEl2SwitchToEl1`（设 `ELR_EL2=Start`、`SPSR_EL2=0x3c5`、`eret`）。
   - `Start`（`0x40200090`）：`ldr x0,=__bss_start__; ldr x1,=__bss_end__; cmp; b.hs 2f; str xzr,[x0],#8; b 1b` 清 BSS；随后 `ldr x1,=__os_sys_sp_end; bic sp, x1, #0xf` 设栈；`b OsEnterMain`。
@@ -102,7 +102,7 @@ cd ~/os-course/03-qemu-labs
 # 验收 1：单独重跑 lab1、lab2
 python3 tools/check.py 1 2          # 期望两行 PASS
 
-# 验收 2：lab1 串口必须逐字节是 29 字节
+# 验收 2：lab1 串口必须逐字节是 28 字节
 od -An -tx1 out/lab1/serial.uart    # 期望 41 41 72 63 ... 5d 0d 0a
 
 # 验收 3：ELF 入口、无 INTERP
