@@ -6,7 +6,7 @@
 
 1. **lab1**：构建并通过 `check.py 1`；检查 ELF 头与程序头、定位入口与栈顶符号；在 `asm.txt` 中追踪 `OsElxState → Start → OsEnterMain → main`；核对 `main` 里的 MMIO 写指令与循环次数；确认启动汇编中的 BSS 清零循环。
 2. **lab2**：构建并通过 `check.py 2`；核实 `%d %u %x %s` 输出与 512 字节输入截断为 511 字节且 `rc=0`；追踪 `PRT_Printf → TryPrintf → vsnprintf_s → TryPutc → uart_poll_send`。
-3. **附加实验 A（组号标记）**：在独立副本 `~/os-course/03-qemu-labs-ext/lab1-group` 中把 `OS-L1` 改为示例组号 `OS-G01`，手工重建并双重核对（串口 + `strings`），保留改动前后哈希。
+3. **附加实验 A（组号标记）**：在独立副本 `~/os-course/03-qemu-labs-ext/lab1-group` 中把 `OS-L1` 改为实际组号 `OS-G12`，手工重建并双重核对（串口 + `strings`），保留改动前后哈希。
 4. **附加实验 B（lab2 边界）**：在独立副本中测试输入长度 0/1/509/510/511/512/513 的输出长度与返回值，并补充测试 `%c %X %o %b %%`。
 
 > 说明：`check.py` 硬编码期望 `OS-L1`，因此组号实验只在独立副本里做，不改 `tools/check.py`。
@@ -31,7 +31,7 @@ bash tools/debug.sh
 # 4) 附加实验 A：组号标记（独立副本）
 EXT=~/os-course/03-qemu-labs-ext
 cp -r lab1 $EXT/lab1-group
-sed -i 's/OS-L1/OS-G01/' $EXT/lab1-group/src/main.c
+sed -i 's/OS-L1/OS-G12/' $EXT/lab1-group/src/main.c
 cmake -S $EXT/lab1-group/src -B $EXT/build1 && cmake --build $EXT/build1 --parallel 4
 timeout 3 bash tools/qemu.sh $EXT/build1/miniEuler.elf
 aarch64-linux-gnu-strings $EXT/build1/miniEuler.elf | grep Metal
@@ -71,9 +71,9 @@ timeout 3 bash tools/qemu.sh $EXT/build2/miniEuler.elf
 - 串口（`out/lab2/serial.uart`）含 `Test PRT_Printf int format 10`、`formats: -7 42 2a OK`；`BEGIN>` 与 `<END rc=0` 之间恰为 511 个 `A`（输入 512 个 `A`，缓冲区 `OS_MAX_SHOW_LEN=0x200=512`，留 1 字节给 NUL）。
 - 函数符号：`PRT_Printf=0x402002d4` → `TryPrintf=0x40200258`（栈上 `char buff[512]`，`vsnprintf_s(buff,512,512,...)`，输出到 `TryPutc`）→ `vsnprintf_s=0x402005d0`；`uart_poll_send=0x40200208` 先读 `FR(0x09000018)` 的 `TXFF(bit5)` 再写 `DR`，`TryPutc` 在 `\n` 后补发 `\r`（所以串口里换行呈 `\n\r`）。
 - 附加实验 A（组号）：
-  - 改动：`char out_str[] = "AArch64 Bare Metal [OS-G01]\r\n";`
-  - 串口输出：`AArch64 Bare Metal [OS-G01]`；`strings` 同样命中。
-  - 哈希（见 `group_banner_SHA256SUMS.txt`）：原版 ELF `2746e45c…6ee4` → 改后 ELF `bb272136…7bc2`；原版 BIN `40d91b96…83b5` → 改后 BIN `6d64d39f…9918`。说明改字符串只动 `.data` 内容，但 ELF/BIN 整体哈希都会变化（大小不变）。
+  - 改动：`char out_str[] = "AArch64 Bare Metal [OS-G12]\r\n";`
+  - 串口输出：`AArch64 Bare Metal [OS-G12]`；`strings` 同样命中。
+  - 哈希（见 `group_banner_SHA256SUMS.txt`）：原版 ELF `2746e45c…6ee4` → 改后 ELF `7ba3106b…2f5b`；原版 BIN `40d91b96…83b5` → 改后 BIN `c05901c0…2543`。说明改字符串只动 `.data` 内容，但 ELF/BIN 整体哈希都会变化（大小不变）。
 - 附加实验 B（长度边界，`lab2_boundary_summary.txt`）：
 
 | 输入长度 | 实际输出 A 个数 | rc |
@@ -129,4 +129,4 @@ cat "/mnt/c/Users/37926/Desktop/project/计算机学习/操作系统/2026年重�
 | `group_banner_serial.uart`、`group_banner_strings.txt`、`group_banner_SHA256SUMS.txt` | 组号实验的输出、字符串与哈希 |
 | `out/lab2_boundary_serial.uart`、`lab2_boundary_summary.txt` | 长度边界实验原始串口与解析结果 |
 
-> 组号 `OS-G01` 只是示例占位；确认你们组号后把 `lab1/src/main.c` 中 `OS-L1` 替换成实际组号重新构建即可（同时 S01 截图需使用实际组号）。
+> 本组为第 12 组，组号标记使用 `OS-G12`（在独立副本 `lab1-group` 中修改并重建）；03 主源码保留 `OS-L1` 以匹配 `tools/check.py` 默认期望。

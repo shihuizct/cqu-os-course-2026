@@ -1,23 +1,22 @@
 \chapter{总结与收获}
 \section{完成情况}
 \begin{records}{阶段}{完成范围及结果}{证据与未完成项}
-\blankrow{启动与输出}
-\blankrow{异常与时钟}
-\blankrow{调度与同步}
-\blankrow{分页与交互}
-\blankrow{本组改进}
+启动与输出 & lab1、lab2 均 PASS：lab1 入口 \code{0x40200000}、SP=\code{0x40220140}、输出 28 字节；lab2 四种格式正确、512/513 输入截断 511 且 \code{rc=0}；组号实验用 \code{OS-G12} 重建并通过串口与 \code{strings} 双重核对 & 图 S00、S01、S02；实验记录/阶段1-启动与输出/（含边界测试 0$\sim$513）\\
+异常与时钟 & lab4 PASS：两次 SVC 的 ESR=\code{0x56000000}、EC=\code{0x15}、ELR=\code{0x40200174 / 0x4020017c}，GDB 断点核对 x8=1 与字符串指针；lab5/5c PASS：1000 Hz 实测 878.00 ticks/s、500 Hz 456.00 ticks/s & 图 S04、S05；阶段2-*/、阶段3-*/；未验证两处 SVC 之外的调用号\\
+调度与同步 & lab6/6c、lab7/7c 均 PASS：优先级 30/35 与 35/30 输出次序互换；信号量初值 0/1 的 P/V 次序不同，probe 三个错误码与复用成功 & 图 S06、S07；阶段4-*/、阶段5-*/；未测同优先级时间片轮转与有限等待超时\\
+分页与交互 & lab8 PASS：SCTLR=\code{0xc5183d}、TTBR0=\code{0x40a00000}，三个 VA=PA，\code{0x09001000} 返回 \code{PAR=0x80f} fault；lab10/10c PASS：13 个提示符、271/272 边界、300 字节入队 271 丢 29 后恢复；02 对照复现 \code{topxxx} 误匹配 & 图 S08、S10；阶段6-*/、阶段7-*/；未验证高半区 TTBR1 映射\\
+本组改进 & S11 绝对累进重装（\code{05-improvements/}\newline\code{lab5-cval}，N=10 轮 ABAB 交替）：TVAL 均值 875.60$\pm$11.65 / 452.60$\pm$6.04 ticks/s（$-12.44\%$ / $-9.48\%$），CVAL 均值 999.39$\pm$1.94 / 499.40$\pm$1.90 ticks/s（$-0.06\%$ / $-0.12\%$） & 图 S11（4 子图对照）；\code{05-improvements/}\newline\code{lab5-cval/results/}（40 份原始串口 + summary.json）；仅 QEMU 验证，未上真机\\
 \end{records}
-\guide{填写本组完整运行时的通过数量和实际命中的断点。请区分已运行、仅阅读源码和未完成的内容。}
+\par 以上所有实验在本组 WSL2 Ubuntu 24.04.5 LTS、GCC 13.3.0、CMake 3.28.3、QEMU 8.2.2、GDB 15.1 环境下实际运行；\code{python3 tools/check.py} 输出 12 行 PASS，\code{bash tools/debug.sh} 的四个断点（lab1/main、lab4/OsExcHandleFromLowElEntry、lab8/main、lab10/ShellTask）均命中。源码包 01、02 仅阅读与做 02 对照，未修改；未完成项为真机上板与 5 分钟讲解视频。
 \section{原理理解与实践收获}
-\par\fillin{选取一次与最初预测不同的现象，指出哪项日志或寄存器读数改变了原有判断。}
-\par\fillin{结合本组的具体修改说明还存在哪些限制，下一步如何验证。}
+\par 与最初预测不同的是 lab7 的 V 返回时机：原本预期 task1 打印 \code{V enter} 后紧接着打印 \code{V return=0}，实际串口中间插入了 task2 的 5 次 \code{task 2 run} 和 \code{exit}。对照 \code{prt_sem.c} 才确认 \code{PRT_SemPost} 在唤醒等待者后调用 \code{OsTskScheduleFastPs}，被唤醒的 task2 优先级 30 高于 task1 的 35，于是立即抢占；这改变了我们对「Post 是快速操作」的直观假设。另一个例子是 lab5 的偏差：原以为 \code{CNTP_TVAL_EL0} 重装即可准确得到 1000 Hz，实测只有 878.00 ticks/s，把偏差换算成每 tick 约多 8\,700 计数后才定位到相对重装的延迟累积，并在 S11 的 N=10 轮 ABAB 交替对照中用绝对 \code{CNTP_CVAL_EL0} 验证到平均 999.39 / 499.40 ticks/s（平均偏差 $-0.06\%$ / $-0.12\%$）。还有 lab1 的 BSS 清零循环：原以为每条启动都会真正清一段内存，查看符号表发现 lab1 的 \code{__bss_start__} 与 \code{__bss_end__} 同为 \code{0x40220178}，循环实际执行 0 次，这才理解了 \code{NOLOAD} 段与链接脚本的关系。
+\par 本组改动仍然存在的限制：信号量有限等待直接返回 \code{0x02000712}，未实现超时唤醒；\code{PRT_TaskDelay} 只有声明，任务退出不回收栈和 TCB；未实现同优先级时间片轮转和优先级继承；\code{pthread} 式互斥所有权未验证；lab10 未启用 MMU，无法在 Shell 中验证地址转换；lab8 只验证低 32 位恒等映射，TTBR1 高半区未验证；S11 只在 QEMU 的 500/1000 Hz 下跑了 N=10 轮、单次采样窗口 0.5 s，若中断处理超过一个 tick 周期可能出现丢 tick 或连续重入。下一步可在副本中实现带超时的 Pend 并配合 tick 扫描超时链表，或在真机上验证绝对 CVAL 重装的稳定性与中断延迟，并补充长时统计（均值、方差、最大偏差）。
 \section{小组分工与复核}
 \noindent 专业班级\quad\ClassName\qquad 授课教师\quad\InstructorName
 \begin{records}{成员姓名与学号}{承担任务}{可核查产出与复核人}
-\blankrow{\fillin{成员一}}
-\blankrow{\fillin{成员二}}
-\blankrow{\fillin{成员三}}
-\blankrow{\fillin{成员四}}
-\blankrow{\fillin{成员五}}
+成员一（待填写） & 环境搭建、lab1/lab2 与实验记录 & 阶段0、阶段1、图 S00--S02；复核人：待填\\
+成员二（待填写） & lab4/lab5 与 S11 定时器改进 & 阶段2、阶段3、阶段8、图 S04/S05/S11；复核人：待填\\
+成员三（待填写） & lab6/lab7 调度与信号量 & 阶段4、阶段5、图 S06/S07；复核人：待填\\
+成员四（待填写） & lab8/lab10 分页与 Shell & 阶段6、阶段7、图 S08/S10；复核人：待填\\
 \end{records}
-\guide{按实际人数增删表格行。建议由另一位组员在新目录解压并复跑，核对报告、源代码和视频中的实验条件。}
+\par 说明：本表成员姓名、学号、分工与复核人需由本组按实际情况填写；全部实验证据保存在 实验记录/，可由另一位组员在新建 \code{os-course} 目录解压源码包后按各阶段 README 的“你该如何验收”复跑核对。本报告中的截图均来自本组实际运行（Windows Terminal 窗口截图），参考日志 \code{samples/} 仅用于比对格式，未作为本组结果使用。

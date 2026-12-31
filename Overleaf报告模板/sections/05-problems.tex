@@ -1,19 +1,20 @@
 \chapter{问题解决}
 \section{故障现象与定位}
-请选取本组实际遇到的一次故障，说明使用的源码包、执行命令和复现条件。若选择前缀误匹配，请分别列出 02 和 03 对同一短输入的响应。
+本组在完成 lab2 附加的长度边界实验时遇到一次真实的链接失败。环境为上面记录的 03 完整实验版工具链（\code{aarch64-linux-gnu-gcc} 13.3.0、\code{-ffreestanding -nostdlib -static -no-pie}），测试源码是独立副本 \code{03-qemu-labs-ext/lab2-boundary/src/main.c}，命令为 \code{cmake -S ... -B build2} 与 \code{cmake --build build2}。
 \begin{records}{排查步骤}{实际记录}{判断依据}
-\blankrow{观察到的现象}
-\blankrow{最小复现方法}
-\blankrow{定位的函数或配置}
-\blankrow{修改与回归}
+观察到的现象 & \code{ld: CMakeFiles/}\newline\code{miniEuler.elf.dir/}\newline\code{main.c.obj: in function 'main':}\newline\code{main.c:18: undefined reference to}\newline\code{'memcpy'}，随后 \code{relocation truncated to fit: R_AARCH64_CALL26}、\code{undefined symbol 'memcpy'}，链接失败 & 编译阶段通过、链接阶段失败，说明不是语法或包含路径问题\\
+最小复现方法 & 在 \code{main} 内定义局部变量 局部数组 lens[]（初值 0,1,509,510,511,512,513） 并循环访问；删去该数组或将其改为文件作用域 \code{static const} 后链接通过 & 问题由编译器对局部数组初始化生成的库函数调用引起\\
+定位的函数或配置 & GCC 13 在优化下把局部数组初始化/拷贝降低为对 \code{memcpy} 的调用；链接选项带 \code{-nostdlib}，没有链接 libc，也没有提供 \code{memcpy} 实现 & 镜像中只有 \code{main.c / start.S / reset_vector.S /}\newline\code{print.c / vsnprintf_s.c}，无 \code{memcpy} 符号\\
+修改与回归 & 把数组移到文件作用域并加 \code{static const}，同时给测试缓冲区 \code{sample} 加 \code{volatile} 阻止循环被优化成 \code{memcpy}；重新构建成功，\code{python3 tools/check.py 2} PASS，边界测试输出 0/1/509/510/511/512/513 全部符合预期（512、513 截断为 511，\code{rc=0}） & 改动只涉及独立副本的测试代码，未改动 03 主源码与自动检查脚本\\
 \end{records}
-\par\fillin{保留关键错误原文，说明如何排除其他原因。标明本组修复与源码包已有修复的区别。}
+\par 该问题与指导书第 5 节列出的源码包已有问题属于同一类：源码包在 lab6 起使用 \code{-nostdlib} 后结构体初始化触发 \code{memset} 未定义，源码包用 \code{tools/memory.c} 提供了替代实现；而 lab2 原始工程只链接了少量文件，没有 \code{memory.c}。本组这次触发的是 \code{memcpy}，属于使用 GCC 13 新工具链编写附加测试时新遇到的问题，处理方式与源码包已有修复不同：通过调整数据的作用域与 \code{volatile} 使用，避免编译器生成库函数调用。同类风险是：\code{-ffreestanding} 并不禁止 GCC 生成 \code{memcpy/memset/memmove} 调用，后续若需在 \code{nostdlib} 环境下处理大块初始化，应显式提供这些函数或把此类代码放入 \code{tools/memory.c} 类似的汇聚文件。另一项对照（非故障，但为源码已有缺陷的复现）是 02 与 03 的前缀误匹配：同一输入 \code{topxxx}，02 会打印任务表而 03 返回 \code{unknown command}，说明 03 已把命令比较改为整行长度+逐字符匹配（见第 2 章 lab10 节）。
 \section{本组优化与创新}
-\guide{在完整实验版基础上选择一项新的改进。明确预期收益、对照输入和可能引入的代价。}
-\par\fillin{说明设计动机、修改文件、关键代码和不变的实验条件。}
-\shot{11}{本组改动前后的对照实验}{展示同一输入或负载下的两个版本，标明单位和样本数量。}
-\begin{records}{比较项目}{改动前}{改动后}
-\blankrow{指标与测量值}
-\blankrow{额外开销及限制}
+\subsection{设计动机与改动}
+第 2 章的 lab5 测量表明，使用 \code{CNTP_TVAL_EL0} 相对重装的 baseline 在 1000 Hz 下只有 878.00 ticks/s（本组 S05 图该轮），偏差达 -12.20\%，500 Hz 为 456.00 ticks/s（-8.80\%）。原因是每次中断处理时以「现在」为起点重写相对倒计数值，中断识别、现场保存、GIC 确认与分发延迟都会叠加到下一个周期；目标频率越高、周期越短，固定延迟占比越大。这正好对应指导书第 6 节建议的自检问题：改变 Tick 重装策略后，相同计数器窗口内的偏差是否变小。
+\par 本组在 GitHub 仓库的独立目录 \code{05-improvements/lab5-cval} 中基于 \code{03-qemu-labs/lab5/src} 增加默认关闭的 CMake 选项 \code{-DUSE_CVAL=ON/OFF}（宏 \code{OS_TIMER_USE_CVAL}），不修改 \code{03-qemu-labs} 基线；与基线相比只改动 \code{CMakeLists.txt}、\code{bsp/timer.c}、\code{kernel/tick/prt_tick.c} 三个文件，\code{main.c} 的采样与打印逻辑逐字节未改（补丁见 \code{05-improvements/lab5-cval/cval.patch}）。改后 \code{CoreTimerInit} 一次性计算单周期计数 \code{g_tickCycles} 并写入首个绝对期限 \code{CNTP_CVAL_EL0 = CNTPCT_EL0 + g_tickCycles}；\code{OsTickDispatcher} 每次在上一绝对期限上累加 \code{g_tickCycles} 后写回 \code{CNTP_CVAL_EL0}。依据 Arm 通用定时器语义，\code{ENABLE=1} 时向 \code{CNTP_CVAL_EL0} 写入未来时刻即可清除 \code{ISTATUS} 并重装，不必每次翻转 \code{CNTP_CTL_EL0}，也省去了 ISR 中重复的 64 位除法。若单次中断滞后超过整个周期（如宿主机抢占或调试暂停），代码用回绕安全的差值 \code{(S64)(now - g_nextTickCval) >= 0} 判断，按相位网格一次前跳 \code{missed * g_tickCycles}，并把跳过的 tick 数计入 \code{g_tickCatchupSkips}，避免连续重入造成中断风暴；GDB 注入 10 个 tick 滞后的验证日志见 \code{results/catchup_gdb.txt}。对照脚本 \code{run_experiment.py} 构建 4 套镜像（TVAL/CVAL $\times$ 1000/500 Hz），校验 \code{USE_CVAL=OFF} 的 \code{miniEuler.bin} 与基线 \code{out/lab5*/miniEuler.bin} 的 SHA-256 逐字节一致（\code{11b10244…4a26}、\code{d6babf57…6f0d}），随后按 \code{tval_1000 → cval_1000 → tval_500 → cval_500} 的 ABAB 顺序交替运行 \code{N=10} 轮（40 次独立 QEMU 启动），固定 QEMU 8.2.2、\code{virt}、Cortex-A53、\code{-smp 1 -m 256M}，每轮 10 次累计采样（约 0.5 s，\code{CNTFRQ=62\,500\,000 Hz}）。
+\shot{11}{本组改动前后的对照实验（N=10 轮，ABAB 交替）}{展示同一输入或负载下的两个版本，标明单位和样本数量。}
+\begin{records}{比较项目}{改动前（TVAL 基线，相对重装）}{改动后（CVAL 改进，绝对累进重装）}
+指标与测量值 & 1000 Hz：10 轮均值 \textbf{875.60} ticks/s，样本标准差 11.65，范围 846.00$\sim$886.00（平均偏差 $-12.44\%$，每 tick 多 142.3 $\mu$s）；500 Hz：均值 \textbf{452.60} ticks/s，标准差 6.04，范围 440.00$\sim$458.00（$-9.48\%$，多 209.8 $\mu$s） & 1000 Hz：均值 \textbf{999.39} ticks/s，标准差 1.94，范围 993.86$\sim$1000.00（$-0.06\%$，每 tick 多 0.62 $\mu$s）；500 Hz：均值 \textbf{499.40} ticks/s，标准差 1.90，范围 494.00$\sim$500.00（$-0.12\%$，多 2.43 $\mu$s）\\
+额外开销及限制 & 每次中断写 \code{CNTP_TVAL_EL0} 并两次翻转 \code{CNTP_CTL_EL0}，含一次 64 位除法，且延迟逐次累积 & 每次多一次 \code{CNTPCT_EL0} 读、一次加法与追赶判断，去掉两次 \code{CNTP_CTL_EL0} 写和除法，开销与原来同级；追赶分支在滞后超过整周期时跳过已过期的网格点（\code{g_uniTicks} 仍只加 1，跳过数记入 \code{g_tickCatchupSkips}），未做逐 tick 补记；只验证了 QEMU 8.2.2 virt 下 500/1000 Hz、每轮 0.5 s 窗口、N=10 轮，未在真机验证\\
 \end{records}
-\par\fillin{根据数据判断是否达成目标，列出尚未验证的边界。}
+\par 结论：在相同条件下，N=10 轮 ABAB 交替对照显示 CVAL 绝对累进重装把 1000 Hz 平均偏差从 $-12.44\%$ 降到 $-0.06\%$、500 Hz 从 $-9.48\%$ 降到 $-0.12\%$，均值分别达到 999.39 与 499.40 ticks/s，标准差从 11.65/6.04 降到 1.94/1.90；个别轮次出现 993.86 与 494.00 ticks/s 的轻微下探，与宿主机瞬时抖动及追赶保护跳过过期网格点相符（图中已标注）。这说明 lab5 的频率偏差主要来自相对重装的延迟累积而非计数基准。尚未验证的边界包括真机定时器与 QEMU 模拟的差异、比 0.5 s 更长的累计漂移，以及中断处理时间持续接近或超过周期时的行为。

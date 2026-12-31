@@ -1,0 +1,25 @@
+--- /home/zct/os-course/03-qemu-labs/lab5/src/kernel/tick/prt_tick.c	2026-12-30 09:47:00.641816987 +0800
++++ /home/zct/os-course/03-qemu-labs-ext/lab5-abs/src/kernel/tick/prt_tick.c	2026-12-31 14:46:08.810448727 +0800
+@@ -24,17 +24,12 @@
+     g_uniTicks++;
+     OsIntRestore(intSave);
+ 
+-    U32 cfgMask = 0x0;
++    /* S11: 在上一到期值上累加周期，绝对到期时刻重装，抵消中断处理延迟的逐次累积 */
+     U64 cycle = g_timerFrequency / OS_TICK_PER_SECOND;
+-    // OS_EMBED_ASM("MSR CNTP_TVAL_EL0, %0" : : "r"(cycle) : "memory", "cc"); //设置中断周期
+-
+-    OS_EMBED_ASM("MSR CNTP_CTL_EL0, %0" : : "r"(cfgMask) : "memory");
+-    PRT_ISB();
+-    OS_EMBED_ASM("MSR CNTP_TVAL_EL0, %0" : : "r"(cycle) : "memory", "cc");
+-
+-    cfgMask = 0x1;
+-    OS_EMBED_ASM("MSR CNTP_CTL_EL0, %0" : : "r"(cfgMask) : "memory");
+-    PRT_ISB();
++    U64 cval;
++    OS_EMBED_ASM("MRS %0, CNTP_CVAL_EL0" : "=r"(cval) : : "memory");
++    cval += cycle;
++    OS_EMBED_ASM("MSR CNTP_CVAL_EL0, %0" : : "r"(cval) : "memory", "cc");
+ 
+ }
+ 

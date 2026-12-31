@@ -1,0 +1,16 @@
+baseline  1000 Hz   31250013   443      886.00  -11.40%
+baseline  1000 Hz   31250013   442      884.00  -11.60%
+baseline  1000 Hz   31250014   447      894.00  -10.60%
+  -> baseline 1000 Hz mean of 3 runs: 888.00 ticks/s (-11.20%)
+baseline   500 Hz   31250012   237      474.00   -5.20%
+baseline   500 Hz   31250014   236      472.00   -5.60%
+baseline   500 Hz   31250013   234      468.00   -6.40%
+  -> baseline 500 Hz mean of 3 runs: 471.33 ticks/s (-5.73%)
+absolute  1000 Hz   31250011   500     1000.00   -0.00%
+absolute  1000 Hz   31250014   500     1000.00   -0.00%
+absolute  1000 Hz   31250022   500     1000.00   -0.00%
+  -> absolute 1000 Hz mean of 3 runs: 1000.00 ticks/s (-0.00%)
+absolute   500 Hz   31250019   250      500.00   -0.00%
+absolute   500 Hz   31250014   250      500.00   -0.00%
+absolute   500 Hz   31250012   250      500.00   -0.00%
+  -> absolute 500 Hz mean of 3 runs: 500.00 ticks/s (-0.00%)

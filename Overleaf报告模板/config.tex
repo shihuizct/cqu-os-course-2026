@@ -1,10 +1,16 @@
-% 请用本组信息替换横线。多人姓名之间可用 \quad 分隔。
-\newcommand{\GroupNumber}{\underline{\hspace{33mm}}}
-\newcommand{\GroupMembers}{\underline{\hspace{96mm}}}
-\newcommand{\ReportDate}{2026 年\quad\underline{\hspace{8mm}}\quad 月}
+% 本组信息（第 12 组；成员/班级/教师待填写后可替换）
+\newcommand{\GroupNumber}{第 12 组}
+\newcommand{\GroupMembers}{〔成员姓名与学号待填写〕}
+\newcommand{\ReportDate}{2026 年 12 月 31 日}
 \newcommand{\ClassName}{\fillin{专业班级}}
 \newcommand{\InstructorName}{\fillin{授课教师}}
 \newcommand{\ReportTitle}{从零开始构建操作系统}
 \newcommand{\ReportSubtitle}{基于 UniProton 内核的操作系统构建}
-% 改成 \showguidancefalse 可隐藏填写提示，缺图和待填写内容仍可见。
-\showguidancetrue
+% 隐藏填写提示（缺图和待填写内容仍可见）。
+\showguidancefalse
+% 让 \code 保留空格且可安全包含下划线等字符
+\renewcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% 允许更宽松的断行，避免长代码片段溢出页边
+\sloppy
+\setlength{\emergencystretch}{4em}

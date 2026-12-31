@@ -1,11 +1,11 @@
 \chapter{系统实现过程}
 \section{环境配置与裸机启动（lab1）}
 \subsection{实验环境与工程构建}
-本指导书以 03 完整实验版的 Linux 开发环境为例。将程序交叉编译为 AArch64 ELF 后，在 QEMU virt 单核虚拟机中运行。请在表中记录本组实际使用的环境，保留完整构建命令。
+本指导书以 03 完整实验版的 Linux 开发环境为例。将程序交叉编译为 AArch64 ELF 后，在 QEMU virt 单核虚拟机\cite{platform}中运行。请在表中记录本组实际使用的环境，保留完整构建命令。
 \begin{records}{项目}{本指导书使用的配置}{本组实际配置}
-系统与工具链 & Ubuntu 22.04、GCC 11.4 & \fillin{系统、编译器和版本}\\
-仿真平台 & virt、Cortex-A53、GICv3 & \fillin{机型、内存、版本}\\
-构建与调试 & CMake、GDB 多架构版 & \fillin{版本和构建目录}\\
+系统与工具链 & Ubuntu 22.04、GCC 11.4 & WSL2 Ubuntu 24.04.5 LTS、\code{aarch64-linux-gnu-gcc} 13.3.0、Binutils 2.42\\
+仿真平台 & virt、Cortex-A53、GICv3 & QEMU 8.2.2、\code{virt,gic-version=3}、Cortex-A53、\code{-smp 1 -m 256M}\\
+构建与调试 & CMake、GDB 多架构版 & CMake 3.28.3、GDB 15.1、DTC 1.7.0；构建目录 \code{out/lab*}、\code{out/manual1}\\
 \end{records}
 \begin{lstlisting}
 cmake -S lab1/src -B out/manual1
@@ -15,8 +15,7 @@ bash tools/qemu.sh out/manual1/miniEuler.elf
 \end{lstlisting}
 \shot{00}{交叉编译环境与 ELF 文件头}{显示源码包名、编译器版本、目标架构和程序入口。}
 \subsection{链接与装载}
-\guide{对照链接脚本的入口符号、LOAD 段和 RAM 范围。说明本次加载 ELF 的原因，以及 bin、map 文件各自的用途。}
-\par\fillin{列出本组入口、段地址、构建命令和文件校验值。}
+\par 本组实测：链接脚本 \code{aarch64-kp.ld} 以 \code{ENTRY(__text_start)} 指定入口，ELF 头为 \code{ELF64}、\code{Type EXEC}、\code{Machine AArch64}，入口地址 \code{0x40200000}。程序头只有一个 \code{LOAD} 段：\code{VirtAddr=PhysAddr=0x40200000}，\code{FileSiz=MemSiz=0x20178}，属性 RWE，无 \code{INTERP}（\code{grep -c INTERP} 为 0）。工具链带 \code{-ffreestanding -nostdlib -static -no-pie}，不链接 Linux 启动代码\cite{tools}。用 \code{cmake -S lab1/src -B out/manual1} 构建得到 \code{miniEuler.elf}（198K）、\code{miniEuler.bin}（129K）与 \code{miniEuler.map}（9.2K），校验值（SHA256 前 16 位）ELF 为 \code{be029be8eae80c88}，BIN 为 \code{40d91b961f33bf94}。QEMU 直接加载 ELF 是按程序头中的地址与大小装载，若直接换用去掉 ELF 头的 \code{.bin} 会丢失入口与段信息；\code{.map} 用于追踪段与符号归属。GCC/ld 在本环境仍给出一条 \code{LOAD segment with RWX permissions} 警告，属链接脚本把代码与数据放同一段所致，不影响运行。
 \clearpage
 \subsection{启动汇编与串口输出}
 处理器从链接入口开始执行。请将 \code{OsElxState}、\code{Start}、\code{OsEnterMain} 和 \code{main} 标在同一条执行路径上，指出读取 CurrentEL、清零 BSS、设置栈指针及写入串口的位置。
@@ -25,21 +24,21 @@ python3 tools/check.py 1
 od -An -tx1 out/lab1/serial.uart
 aarch64-linux-gnu-objdump -d out/lab1/miniEuler.elf
 \end{lstlisting}
-\guide{首次全套检查请保留默认标记 OS-L1。修改组号时另存工作副本，按上一页的手工命令重建；若重跑自动检查，需要同步修改脚本的预期字符串。}
 \subsection{运行结果与分析}
 \shot{01}{启动断点与本组串口标记}{对照入口处的第一条指令、main 处的 SP 与实际输出。}
-\begin{records}{观察项}{修改前}{修改后}
-\blankrow{入口地址与栈顶}
-\blankrow{输出末尾字节}
-\blankrow{二进制校验值}
+\begin{records}{观察项}{修改前（OS-L1）}{修改后（本组，OS-G12）}
+入口地址与栈顶 & 入口 \code{0x40200000}；\code{main} 断点 \code{pc=0x402000d8}、\code{sp=0x40220140}（低 4 位为 0，等于 \code{__os_sys_sp_end}） & 入口与栈顶不变（只改字符串内容）\\
+输出末尾字节 & \code{...5d 0d 0a}，共 28 字节 & \code{...5b 4f 53 2d 47 31 32 5d 0d 0a}，共 29 字节\\
+二进制校验值 & ELF \code{2746e45c…6ee4} / BIN \code{40d91b96…83b5} & ELF \code{7ba3106b…2f5b} / BIN \code{c05901c0…2543}\\
 \end{records}
-\par\fillin{比较两个版本的输出，解释数组长度、字符串终止符和串口发送字节数之间的关系。}
-\guide{请区分 02 的字符串末尾零字节和 03 的回车、换行。结合启动汇编说明 NOLOAD 段如何初始化。}
+\par 启动路径在反汇编中很清楚：\code{OsElxState} 第一条指令 \code{mrs x6, currentel} 判断当前异常级，EL1 直接 \code{b.eq Start}，否则走 EL2 降级路径写 \code{HCR_EL2/CPTR_EL2} 并 \code{eret}；\code{Start} 中 \code{ldr x0,=__bss_start__}、\code{ldr x1,=__bss_end__}、\code{cmp/b.hs}、\texttt{str xzr,[x0],\#8} 是 BSS 清零循环，随后 \code{ldr x1,=__os_sys_sp_end}、\texttt{bic sp,x1,\#0xf} 设置 16 字节对齐的栈，\code{b OsEnterMain}。\code{main} 用 \code{adrp/add} 取得 \code{out_str}（\code{0x40220148}），\texttt{mov x2,\#0x9000000}，循环 \texttt{ldrb w3,[x0,x1]; add x0,\#1; str w3,[x2]; cmp x0,\#0x1c; b.ne}，把 28 个字符逐一写入 PL011 数据寄存器，循环结束 \code{ret} 后落入 \code{EXITLOOP} 的 \code{b .}。
+\par \code{out_str[]} 数组内容为 26 个可见字符加 \code{CR}、\code{LF}，共 28 字节，再加字符串结尾 \code{NUL} 共 29 字节；\code{length = sizeof(out_str)-1 = 28}，所以实际发送 28 字节、不发送 \code{NUL}。02 原版的旧发送路径会把结尾 \code{NUL} 一起发出（末尾多 \code{00}），03 完整版改用 \code{TryPutc} 在 LF 后补 CR，串口末尾为 \code{0d 0a}。改成本组标记 \code{OS-G12}（在独立副本 \code{lab1-group} 中修改并手工重建）后输出为 29 字节，字符串长度变化只影响 \code{.data} 内容，但 ELF/BIN 整体哈希随之改变。\code{.bss} 段为 \code{NOLOAD}，不占文件内容，本实验 \code{__bss_start__=__bss_end__=0x40220178} 节大小为 0，清零循环实际执行 0 次；该循环真正作用于后续实验里出现的 \code{NOBITS} 变量（如 \code{g_uniTicks}、\code{g_runQueue}）。断点现场 \code{out_str} 位于 \code{0x40220148}，与 \code{main} 打印的字符串一致。
 
 \clearpage
 \section{简单打印测试（lab2）}
 \subsection{串口驱动与格式化输出}
 调用 \code{PRT_Printf} 时，参数先由格式化函数写入缓冲区，再经 \code{TryPutc} 和 \code{uart_poll_send} 逐字节送到 PL011。请结合源码说明可变参数如何取出、发送端从哪个寄存器判断是否可以继续写入。
+\par \code{PRT_Printf} 用 \code{va_start(vaList, format)} 取可变参数，交给 \code{TryPrintf}；\code{TryPrintf} 在栈上准备 \code{char buff[OS_MAX_SHOW_LEN]=512} 字节并清零，调用 \code{vsnprintf_s(buff, 512, 512, format, vaList)}，再由 \code{str} 指针逐字符 \code{TryPutc}；\code{uart_poll_send} 循环读 \code{UART0_FR(0x09000018)} 并测试 \code{DW_TX_FULL}（\code{TXFF}, bit5），直到发送 FIFO 不满才写 \code{UART0_DR(0x09000000)}。\code{TryPutc} 在发出换行字符 \code{0x0a} 后追加发送回车字符 \code{0x0d}，因此串口日志中换行显示为 LF 后 CR（字节 \code{0a 0d}）。\code{PRT_UartInit} 在本实验为空函数。
 \begin{lstlisting}
 python3 tools/check.py 2
 \end{lstlisting}
@@ -47,18 +46,18 @@ python3 tools/check.py 2
 实验输入包括带符号整数、无符号整数、十六进制数、字符串和长度为 512 的字符序列。长串前后的标记单独打印，请在原始串口记录中只统计两个标记之间的字节。
 \shot{02}{格式化输出与长字符串统计}{同时显示四种格式、换行字节、标记间的字节数和返回值。}
 \begin{records}{测试输入}{实际输出或长度}{返回值与解释}
-\blankrow{四种短格式}
-\blankrow{512 个 A}
-\blankrow{换行字符}
+四种短格式 & \code{formats: -7 42 2a OK}，\code{int format 10} & \code{rc=0}（OS\_OK）\\
+512 个 A & \code{BEGIN>} 与 \code{<END} 之间 511 个 \code{A} & \code{rc=0}，缓冲留 1 字节 NUL，静默截断\\
+换行字符 & 输出中换行先 \code{0a} 后 \code{0d}（LF 后补 CR） & \code{TryPutc} 对 LF 追加 CR\\
 \end{records}
 \subsection{结果分析}
-\guide{对照缓冲区容量 0x200 与字符串结束符的位置。观察返回值能否反映实际发送量，解释 LF 与 CR 的发送顺序。}
-\par\fillin{给出统计方法、实际字节和结论。}
+\par 统计方法：用 \code{grep -ao} 提取长度不小于 100 的连续 A 字节并用 \code{wc -c} 统计得到 511；更完整的附加实验在独立副本中把输入长度从 0 到 513 逐一测试（\code{lab2_boundary_summary.txt}）：输入长度 0/1/509/510/511 时输出长度与输入相同，输入 512 和 513 时输出均为 511，且 \code{PRT_Printf} 返回值始终为 0。可见 512 字节缓冲最多容纳 511 个字符加 1 个 NUL；\code{TryPrintf} 对 \code{vsnprintf_s} 的截断不向上传递，调用者无法从返回值判断是否发生截断。已测试的补充格式 \texttt{\%c \%X \%o \%b \%\%} 输出 \texttt{Z 2A 10 101 \%} 正常。本组在编写该附加测试时还遇到一次 \code{memcpy} 未定义的链接错误，定位与修复见第 3 章。
 
 \clearpage
 \section{异常处理与系统调用（lab4）}
 \subsection{异常向量与寄存器保存}
 主程序在 EL1 准备返回状态和返回地址，执行 \code{eret} 进入 EL0。请在向量表中定位来自较低异常级的 AArch64 同步异常入口，并核对现场数组中 x8 与 x0 的保存位置。
+\par \code{prt_reset_vector.S} 的 \code{OsEnterMain} 先 \code{LDR x0,=OsVectorTable; MSR VBAR_EL1,x0} 设置异常向量表基址（本实验 \code{0x40204000}）。向量表 16 个槽、每槽 \code{0x80} 字节，按「当前 EL 且同 EL / 当前 EL 用 SP0 / 低 EL 且 AArch64 / 低 EL 且 AArch32」$\times$「同步 / IRQ / FIQ / SError」排列；\code{main} 在 EL1 写 \code{SPSR_EL1=0}（目标 EL0t）、\code{ELR_EL1=EL0Entry}，\code{eret} 后由 EL0 执行 \texttt{svc \#0}，异常来自较低异常级且为 AArch64 同步异常，因此落在 \code{VBAR+0x400=0x40204400} 这个槽。该槽先保存 x0..x30（\code{stp x1,x0} \dots \code{stp xzr,x30}，x30 在最低地址），\texttt{mov x1,\#0} 表示槽号，跳 \code{OsExcDispatchFromLowEl}：读取 \code{ESR_EL1/FAR_EL1/SPSR_EL1/ELR_EL1} 压栈，以 \code{x0=excType, x1=sp} 调用 C 函数 \code{OsExcHandleFromLowElEntry}；返回后恢复 \code{SPSR/ELR} 与通用寄存器并 \code{eret}。由于现场按 x30→x0 存放，C 代码用 \code{xregs[(XREGS_NUM-1)-8]=xregs[22]} 取 x8，用 \code{xregs[(XREGS_NUM-1)-0]=xregs[30]} 取 x0。
 \begin{lstlisting}
 python3 tools/check.py 4
 \end{lstlisting}
@@ -66,12 +65,11 @@ python3 tools/check.py 4
 两次执行的 SVC 立即数相同，调用号分别为 1 和 99。根据 \code{excRegs->esr} 的第 31 至 26 位判定异常类型，用反汇编核对保存的返回地址。
 \shot{04}{SVC 处理现场及两次调用结果}{显示 ESR、ELR、x8、x0 指向的字符串和未知调用响应。}
 \begin{records}{调用号}{ESR、EC 与 ELR}{参数、响应与返回位置}
-\blankrow{1}
-\blankrow{99}
+1 & \code{ESR=0x56000000}，\code{EC=0x15}，\code{ELR=0x40200174} & \code{x8=1}，\code{x0=0x402047c8} 指向 \code{Hello, my first system call!}；打印后返回 ELR 继续执行 \texttt{mov x8,\#99}\\
+99 & \code{ESR=0x56000000}，\code{EC=0x15}，\code{ELR=0x4020017c} & \code{x8=99}，\code{x0} 仍是上次的 \code{0x402047c8}；打印 \code{Unimplemented syscall.} 后回到 \code{0x4020017c: b .} 原地循环\\
 \end{records}
 \subsection{结果分析}
-\guide{现场按 x30 到 x0 排列。说明数组下标如何计算，以及第二次异常为何能说明第一次异常处理后发生了返回。}
-\par\fillin{结合本组断点解释服务选择方式，说明该演示对用户态栈和进程隔离的限制。}
+\par \code{ESR=0x56000000} 时 \code{EC=(ESR>>26)&0x3f=0x15} 即 SVC from AArch64；\code{OsExcHandleFromLowElEntry} 由 \texttt{cmp w2,\#0x15} 分派。GDB 断在该函数入口时读到 \code{excRegs->esr=0x56000000}、\code{xregs[22]=1}、\code{xregs[30]} 指向 \code{Test_SVC_str} 字符串，与串口输出一致。两次 SVC 的立即数都是 0，服务号只由 x8 决定；第二次异常能再次触发，说明第一次处理返回后 \code{ELR} 被正确恢复为 \code{0x40200174}，CPU 从 \code{svc} 的下一条指令继续执行，把 x8 改为 99 后再 \code{svc} 进入，此时 ELR 为 \code{0x4020017c}。该演示的限制：未设置 EL0 栈（\code{SP_EL0} 未初始化），\code{x0} 指针没有合法性检查，EL0 与 EL1 使用同一地址空间，没有进程隔离和独立页表；本例只展示异常级切换、现场保存与编号分派机制。
 
 \clearpage
 \section{时钟中断与 Tick（lab5）}
@@ -80,6 +78,7 @@ python3 tools/check.py 4
 \begin{lstlisting}
 python3 tools/check.py 5 5c
 \end{lstlisting}
+\par \code{CoreTimerInit} 读 \code{CNTFRQ_EL0} 得 $F=62\,500\,000$，重装值 \code{cycle=F/OS_TICK_PER_SECOND}（1000 Hz 为 62\,500，500 Hz 为 125\,000），关闭 \code{CNTP_CTL_EL0} 后写 \code{CNTP_TVAL_EL0=cycle} 再使能，并 \texttt{MSR DAIFClr,\#2} 放开 IRQ（通用定时器与 \code{CNTPCT/CNTFRQ/CNTP_TVAL/CNTP_CVAL} 的定义见 \cite{arch}）。\code{main} 先 \code{OsGicConfigRegister → OsHwiInit → OsGicEnableInt(30)}，随后每约 50 ms（\code{i*F/20}）用 \code{CNTPCT_EL0} 采样一次：\code{sample=} 行给出累计计数 \code{cycles} 与累计 Tick \code{ticks}。中断路径为：IRQ 向量槽 → \code{OsHwiDispatch} 读 \code{OsHwiNumGet()} 得 30 → \code{OsHwiHandleActive(30)} 调 \code{OsTickDispatcher}：\code{OsIntLock/OsIntRestore} 保护下 \code{g_uniTicks++}，再写 \code{CNTP_CTL_EL0=0}、\code{CNTP_TVAL_EL0=cycle}、\code{CNTP_CTL_EL0=1} 重装 → \code{OsHwiClear} 清中断。
 使用计数器增量估算时间。设 $F$ 为 CNTFRQ 读数，$\Delta C$ 为 CNTPCT 增量，$\Delta N$ 为累计 Tick 增量，则
 \begin{equation}
   \Delta t = \frac{\Delta C}{F},\qquad f_{\mathrm{obs}} = \frac{\Delta N\, F}{\Delta C}.
@@ -87,11 +86,10 @@ python3 tools/check.py 5 5c
 \subsection{两组采样与结果分析}
 \shot{05}{两种目标频率下的计数器和 Tick 采样}{展示 5 与 5c 各十次累计采样，标明单位和统计窗口。}
 \begin{records}{目标频率}{末次增量 $\Delta C$、$\Delta N$}{实测频率与偏差}
-\blankrow{1000 Hz}
-\blankrow{500 Hz}
+1000 Hz / lab5 & $\Delta C=31\,250\,012$，$\Delta N=439$（10 个累计采样，约 0.5 s） & $439\times 62\,500\,000/31\,250\,012=878.00$ ticks/s，相对 1000 Hz 为 -12.20\%\\
+500 Hz / lab5c & $\Delta C=31\,250\,016$，$\Delta N=228$（约 0.5 s） & $228\times 62\,500\,000/31\,250\,016=456.00$ ticks/s，相对 500 Hz 为 -8.80\%\\
 \end{records}
-\guide{每组约半秒，十个读数来自同一累加器。请选择末次累计增量计算，不要将十个读数相加。}
-\par\fillin{记录 F 及每组重装值，给出一组完整代入过程，分析相对重装和仿真开销。}
+\par 一组完整代入（lab5 末行）：$F=62\,500\,000$ Hz，$\Delta C=31\,250\,012$，$\Delta N=439$，$f_{\mathrm{obs}}=439\times 62\,500\,000 / 31\,250\,012 \approx 878.00$ 次/秒；时间窗口 $\Delta t=\Delta C/F\approx 0.5000$ s。理想重装值分别为 62\,500 与 125\,000 计数，但实际每 tick 周期约 $31\,250\,012/439\approx 71\,185$ 计数（1000 Hz）与 $31\,250\,016/228\approx 137\,061$ 计数（500 Hz），比理想分别多约 8\,700 与 12\,000 计数。原因是 \code{OsTickDispatcher} 使用 \code{CNTP_TVAL_EL0} 相对重装：每次都在中断处理之后才从「现在」重新计数，中断响应与处理开销（含 QEMU 模拟开销）逐次叠加到下一个周期；目标频率越高、周期越短，这部分固定开销占比越大，因此 1000 Hz 的相对偏差大于 500 Hz。十个读数是同一累加器的累计值，只取末次，不能把十行相加。该偏差在 S11 中通过绝对到期时刻重装得到修正（见第 3 章）。
 
 \clearpage
 \section{任务创建与调度（lab6）}
@@ -100,16 +98,16 @@ python3 tools/check.py 5 5c
 \begin{lstlisting}
 python3 tools/check.py 6 6c
 \end{lstlisting}
+\par \code{OsTskInit → OsTskAMPInit} 从 \code{stackMem[20][4096]} 中取 1 块放 TCB 数组（\code{g_tskMaxNum = 4096/sizeof(TskCb)-2}），把空闲 TCB 链入 \code{g_tskCbFreeList}。\code{PRT_TaskCreate} 分配 TCB 与 4 KiB 栈（\code{OsMemAllocAlign} 只接受 4096 字节），\code{OsTskContextInit} 在栈顶构造初始现场：x0–x29 填 \code{0x01010101…0x29292929} 特征值，\code{x30=elr=OsTskEntry}，\code{spsr=0x305}（EL1h，屏蔽 D/A/I/F），返回的栈指针存入 TCB；任务状态为 \code{SUSPEND|INUSE}。\code{PRT_TaskResume} 清除挂起、执行 \code{OsTskReadyAdd} 把任务加入 \code{g_runQueue} 并刷新最高优先级，但 \code{OS_FLG_BGD_ACTIVE} 未置位，不切换。\code{OsActivate} 先以优先级 63 创建并 Resume Idle 任务（入口 \code{OsTskIdleBgd}），再置位标志并 \code{OsFirstTimeSwitch}：\code{OsTskHighestSet} 遍历就绪队列选 \code{priority} 最小者，\code{OsTskContextLoad} 恢复现场进入任务入口。任务函数返回后 \code{OsTskEntry} 调 \code{OsTaskExit}：\code{OsTskReadyDel} 移出就绪队列、打印 \code{exit}、\code{OsTskSchedule} 选下一个任务。
 \subsection{优先级交换实验}
 保持创建顺序和循环次数一致，比较两组优先级下的执行次序。统计任务函数中的输出，单独标注主函数打印的启动信息。
 \shot{06}{优先级交换前后的任务执行顺序}{截图中保留每个任务的入口、循环次数、退出和 Idle 标记。}
 \begin{records}{任务 1 / 2 优先级}{首个运行任务与次数}{退出顺序与最终状态}
-\blankrow{30 / 35}
-\blankrow{35 / 30}
+30 / 35 & task1 先运行并连续输出 10 次（\code{task 1 run}），随后 task2 输出 10 次 & task1 exit → task2 exit → \code{IDLE}（Idle 死循环）\\
+35 / 30 & task2 先运行并连续输出 10 次，随后 task1 输出 10 次 & task2 exit → task1 exit → \code{IDLE}\\
 \end{records}
 \subsection{结果分析}
-\guide{区分已创建、已就绪与正在执行。结合高优先级任务退出的时机，解释另一个任务何时获得 CPU。}
-\par\fillin{画出本组任务的状态变化，说明能否据此判断同优先级轮转、延时或退出资源回收。}
+\par 状态变化：Create 后任务处于挂起态（\code{SUSPEND|INUSE}，不在就绪队列）；Resume 后变为就绪（\code{OS_TSK_READY}，进入 \code{g_runQueue}）；\code{OsFirstTimeSwitch} 选中的任务置 \code{RUNNING}；任务函数返回后 \code{OsTaskExit} 清 \code{READY} 并出队；最后 Idle 运行。主函数在 \code{OsActivate} 前打印的 \code{Test1Task} 是主线程输出，不是任务事件，统计时已排除。由于两个任务优先级不同且都不主动阻塞/延时（\code{PRT_TaskDelay} 被注释且只有声明），高优先级任务从第一次切换起一直运行到退出，任务 1 退出后调度器才选中 task2；优先级交换后首个运行任务随数值较小的任务改变。本实验只能证明抢占式优先级选择与退出调度，不能判断同优先级时间片轮转（\code{OsTickDispatcher} 没有时间片逻辑），也不能说明 \code{PRT_TaskDelay} 或退出资源回收（\code{OsTaskExit} 未归还 \code{stackMemUsed} 和 TCB）。另外 TCB 数组与所有任务栈共用 \code{stackMem[20]}，用户任务数远小于 20。
 
 \clearpage
 \section{信号量与同步（lab7）}
@@ -118,20 +116,20 @@ python3 tools/check.py 6 6c
 \begin{lstlisting}
 python3 tools/check.py 7 7c
 \end{lstlisting}
+\par task2（prio 30）先运行，进入 \code{PRT_SemPend(sem_sync, OS_WAIT_FOREVER)}：\code{OsSemPendNotNeedSche} 见 \code{semCount==0} 返回 FALSE；\code{OsSemPendParaCheck} 通过；\code{OsSemPendListPut} 调 \code{OsTskReadyDel} 把 task2 移出就绪队列、置 \code{OS_TSK_PEND} 并挂到 \code{semList}，\code{OsTskScheduleFastPs} 切换。此时只就绪 task1（prio 35），task1 打印 \code{V enter} 后调用 \code{PRT_SemPost}：检查合法后 \code{semList} 非空 → \code{OsSemPostSchePre} 用 \code{OsSemPendListGet} 取出 task2、清 \code{OS_TSK_PEND} 并 \code{OsTskReadyAdd} 重新入就绪队列、记 owner，再 \code{OsTskScheduleFastPs}。由于被唤醒的 task2 优先级 30 高于 task1 的 35，立即抢占切换到 task2 的 Pend 返回，task2 打印 \code{P return=0}，跑完 5 次循环后 \code{exit}；之后调度回 task1，\code{PRT_SemPost} 才返回到用户代码打印 \code{V return=0}，task1 再跑 5 次并退出。
 \subsection{初始计数对照}
 \shot{07}{两种信号量初值下的 P/V 事件及探测结果}{标出 P、V 的进入与返回，保留独立探测返回码和复用结果。}
 \begin{records}{初始计数}{四个事件的实际次序}{阻塞与抢占的依据}
-\blankrow{0}
-\blankrow{1}
+0 & \code{P enter → V enter → P return=0 → V return=0} & P 阻塞（挂等待链、移出就绪队列）；V 中 Post 唤醒更高优先级 task2 立即抢占，故 V 进入在 V 返回之前\\
+1 & \code{P enter → P return=0 → V enter → V return=0} & 首次 P 经 \code{OsSemPendNotNeedSche} 直接把计数 1 减为 0，不入队不调度；task2 跑完退出后 task1 才执行 V，无等待者时计数加 1 即返回\\
 \end{records}
 \subsection{接口边界与错误码}
 \begin{records}{探测条件}{十六进制返回码}{对应宏及任务状态}
-\blankrow{空信号量，等待 0}
-\blankrow{空信号量，等待 5}
-\blankrow{非法句柄}
+空信号量，等待 0 & \code{0x02000705} & \code{OS_ERRNO_SEM_UNAVAILABLE}；零等待不阻塞，立即返回错误\\
+空信号量，等待 5 & \code{0x02000712} & \code{OS_ERRNO_SEM_FUNC_NOT_SUPPORT}；有限等待未实现，未改动等待链（仍就绪）\\
+非法句柄 & \code{0x02000702} & \code{OS_ERRNO_SEM_INVALID}；句柄检查在临界区之前，不动等待队列\\
 \end{records}
-\guide{有限阻塞请求会被拒绝。结合后续 Post 和零等待 Pend 的结果，说明拒绝请求为何应发生在改变等待队列之前。}
-\par\fillin{解释 P 可能先于 V 返回的条件，以及两种初值下的差异。}
+\par 错误码由 \code{OS_ERRNO_BUILD_ERROR(OS_MID_SEM=7, errno)} 生成，即 \code{0x02000700 | errno}。探测使用独立的空信号量 \code{probe}：三次失败后执行 \code{PRT_SemPost(probe)} 使计数变为 1，再 \code{PRT_SemPend(probe,0)} 成功消费，打印 \code{probe reuse OK}，说明拒绝路径没有留下残留的等待状态。有限等待请求在 \code{OsSemPendParaCheck} 之后、\code{OsSemPendListPut} 之前就被拒绝：若先入队再报错，任务会处于「已出就绪队列但无人唤醒」的悬挂状态，这也是源码修复点之一。初值 1 时 P 可直接返回，因为计数足够；初值 0 时 P 必须等 V，而 V 返回晚于 P 返回，是因为 Post 唤醒更高优先级等待者并立即调度。两组任务输出均为 \code{2×5 → 1×5}，由优先级决定。
 
 \clearpage
 \section{分页内存管理（lab8）}
@@ -141,15 +139,15 @@ python3 tools/check.py 7 7c
 python3 tools/check.py 8
 \end{lstlisting}
 \begin{records}{区域}{起始 VA、PA 与长度}{末级及内存属性}
-\blankrow{镜像、栈与页表}
-\blankrow{GIC}
-\blankrow{PL011}
+镜像、栈与页表 & VA=PA=\code{0x40200000}，16 MiB & L2 块（2 MiB）\code{MMU_ATTR_CACHE_SHARE | MMU_ACCESS_RWX}：普通 WBWA、Inner Share、AF=1、AP=RW\\
+GIC & VA=PA=\code{0x08000000}，16 MiB & L2 块，\code{DEVICE_NGNRNE | RWX}，覆盖 GICD 与 GICR（\code{+0xa0000}）\\
+PL011 & VA=PA=\code{0x09000000}，4 KiB & L3 页，\code{DEVICE_NGNRNE | RWX}；下一页 \code{0x09001000} 未映射\\
 \end{records}
+\par 4 KiB 翻译粒度指末级页大小 4 KiB；L2 块覆盖 2 MiB（\code{1<<21}），用一个表项映射整个大区域，效率高但只能按 2 MiB 对齐；L3 页为 4 KiB，适合映射单个设备页（PL011）。\code{start.S} 在进入 C 前 \code{BL mmu_init}；\code{mmu_init → mmu_setup}（页表池取链接脚本符号 \code{g_mmu_page_begin..g_mmu_page_end}，上限 \code{0x8000} 字节 = 32 KiB）→ \code{mmu_setup_pgtables}：按最大映射地址计算 \code{TCR.IPS/T0SZ}，建根表，对三个区域调用 \code{mmu_add_map}（\code{mmu_find_pte} 沿表项查找，空表项由 \code{mmu_create_table} 分配下一级表，末级按 \code{max_level} 写 L2 block 或 L3 page）→ \code{mmu_set_ttbr_tcr_mair} 写 \code{TTBR0/TTBR1/TCR/MAIR} → 清 D-cache/I-cache/TLB → 置 \code{SCTLR} 的 M/C/I。若页表分配超出 32 KiB，\code{mmu_create_table} 返回 NULL，\code{mmu_init} 返回非 0，\code{start.S} 在检查失败后停在 \code{OsEnterReset}（\code{b .}），此时串口没有任何输出。
 \subsection{寄存器与地址转换验证}
 \shot{08}{MMU 控制寄存器与地址转换正反例}{记录 TTBR0、SCTLR、TCR、MAIR 和四次地址转换的 PAR。}
-\guide{先读 PAR 的最低位，再决定是否还原 PA。比较主程序、GICD、串口页和相邻页的结果。负例仅用地址转换指令探测。}
-\par\fillin{列出控制寄存器值，解释 M、C、I 位及相邻页的转换结果。}
-\par\fillin{说明本实验能否证明高半地址映射，比较 lab8 与 lab10 的启动行为。}
+\par 本组实测：\code{SCTLR=0xc5183d}，低三位与 bit12 的掩码 \code{0x1005} 全置位（M=bit0 开 MMU、C=bit2 开 D-cache、I=bit12 开 I-cache）；\code{TTBR0=0x40a00000}，GDB 断在 \code{main} 时看到 \code{0x40a00000} 处两项为 \code{0x40a02003}、\code{0x40a01003}，低两位 \code{0b11} 表示表描述符，指向下一级表；\code{TCR=0x80003520}（\code{T0SZ=0x20} 即 32 位 VA、\code{TG0=4 KiB}、\code{IRGN0/ORGN0=WBWA}、\code{SH0=Inner}、\code{TG1=4 KiB}、\code{IPS=0} 32 位 PA）；\code{MAIR=0xff440c0400}（Attr0=0x00 Device-nGnRnE，Attr1=0x04 Device-nGnRE，Attr2=0x0c Device-GRE，Attr3=0x44 Normal NC，Attr4=0xff Normal WBWA）。\code{AT S1E1R, VA; ISB; MRS PAR_EL1} 先看 bit0（F）：为 0 才用 \code{(PAR&0xfffffffff000)|(VA&4095)} 拼回 PA。四次结果：\code{VA=0x40200110 → PAR=0xff00000040200b80 → PA=0x40200110}（main 所在页可翻译）；\code{VA=0x08000000 → PAR=0x8000b00 → PA=0x08000000}（GIC）；\code{VA=0x09000000 → PAR=0x9000b00 → PA=0x09000000}（PL011）；\code{VA=0x09001000 → PAR=0x80f}，F=1，\code{FST=(0x80f>>1)&0x3f=0x07} 即 level 3 translation fault，对应 PL011 下一页在 L3 表中为空。对未映射页只做 \code{AT} 探测，不解引用。
+\par 高半区：\code{mmu_set_ttbr_tcr_mair} 把同一页表基址也写入 \code{TTBR1_EL1}，但程序没有用高地址 VA 做探测，也没有设置 \code{T1SZ} 下的独立映射，所以本实验不能证明高半区可用，只能证明低 32 位 VA 的恒等映射。对比 lab10：其 \code{start.S} 中 \code{// BL mmu_init} 被注释，虽然 \code{mmu.c/cache_asm.S} 仍被编译链接，\code{ShellTask} 断点读到 \code{SCTLR=0xc50838}，M 位为 0，说明 lab10 访问 GIC/PL011 使用的是未翻译的物理地址；lab8 有输出本身不足以说明 MMU 已开，必须结合 SCTLR 的 M 位判断。
 
 \clearpage
 \section{串口中断与 Shell（lab10）}
@@ -159,15 +157,15 @@ python3 tools/check.py 8
 python3 tools/check.py 10 10c
 bash tools/qemu.sh out/lab10/miniEuler.elf
 \end{lstlisting}
+\par \code{main} 依次初始化 GIC、定时器、任务、信号量与 UART；\code{ShellTaskInit} 创建优先级 9 的 Shell 任务（入口 \code{ShellTask}，参数为 \code{g_shellCB} 地址），\code{PRT_UartInterruptInit} 创建初值 0 的 \code{sem_uart_rx}、设 \code{UART_INT_NUM=33} 优先级并使能 GIC 中断、写 \code{UART_IMSC=RXRIS|RTRIS}（0x50，使能接收与接收超时中断）。\code{OsUartRxHandle} 在 \code{FR.RXFE==0} 时循环读 \code{DR}：\code{pos=shellBufOffset}，\texttt{next=(pos+1)\%272}，若 \code{next==shellBufReadOffset} 则队列满，\code{dropped++}、\code{discard=1}；丢弃状态下非换行字符继续计数丢弃，直到遇到换行就把一个 \code{c=0} 的错误标记入队；否则 \code{shellBuf[pos]=c; shellBufOffset=next}，再 \code{PRT_SemPost(sem_uart_rx)}，Post 失败则回滚写指针并标 \code{discard}。\code{ShellTask} 循环 \code{PRT_SemPend} 后关中断取队头字符（\texttt{shellBufReadOffset=(+1)\%272}），处理 \code{afterCR} 抑制 CR 后的单个 LF、退格（\code{0x08}/127 回显 退格-空格-退格（字节 08 20 08））、行缓冲 \code{cmd[272]}（\code{n < sizeof(cmd)-1} 最多 271 字符，再收字符置 \code{overflow}），收到换行时按长度精确匹配：\code{n==3} 且为 \code{top} 调 \code{OsDisplayTasksInfo}，\code{n==4} 且为 \code{tick} 调 \code{OsDisplayCurTick}，\code{c==0} 打印 \code{RX error; dropped=N}，\code{overflow} 打印 \code{line too long}，其他非空行 \code{unknown command}，然后复位行状态并输出 \texttt{miniEuler \# } 提示符。
 \subsection{交互与边界测试}
 \shot{10}{Shell 命令、边界处理与满队列恢复}{拼接常规交互和 10c 的错误恢复记录，标注各自的源码包编号。}
 \begin{records}{测试项目}{输入及条件}{实际响应与解释}
-前缀匹配 & 02、03 输入 topxxx & \fillin{分别记录响应}\\
-常规命令 & top、间隔执行 tick & \fillin{任务信息与读数}\\
-编辑与换行 & 退格、CR、LF、CRLF & \fillin{回显与提示符}\\
-单行长度 & 分批发送 271、272 字节 & \fillin{接受或拒绝}\\
-满队列 & 10c 发送 300 字节 & \fillin{丢弃数和恢复结果}\\
+前缀匹配 & 02、03 输入 \code{topxxx} & 02 命中前缀打印任务表（PID 1/63 与 0/9，Total 2 tasks）；03 返回 \code{unknown command}（仅 3 字符的 top 或 4 字符的 tick 才识别）\\
+常规命令 & \code{top}、间隔约 250 ms 执行 \code{tick} & \code{top} 遍历就绪队列：PID 1/Priority 63/Stack 4096（Idle）、PID 0/Priority 9/Stack 4096（Shell），\code{Total 2 tasks}；\code{tick} 显示 \code{Current Tick: 3}、\code{216}；紧邻两次 \code{tick} 均为 \code{1252}\\
+编辑与换行 & 退格、空行、CR、LF、CRLF & \code{tox}+BS+\code{p} 回显 退格-空格-退格（字节 08 20 08） 后识别 \code{top}；空行/CR/LF/CRLF 仅恢复提示符，CRLF 只结束一次；本用例共 13 个 \texttt{miniEuler \# }\\
+单行长度 & 分批发送 271、272 个 \code{a} 后回车 & 271 字符 → \code{unknown command}；272 字符 → \code{line too long}（整行拒绝）\\
+满队列 & 10c 暂停消费后发 300 个 \code{z}，再 CR、\code{top} & 入队 271、丢弃 29；CR 得到 \code{RX error; dropped=29}；随后 \code{top} 正常输出任务表\\
 \end{records}
 \subsection{结果分析}
-\guide{10c 暂停消费以制造队列满载，只用于自动对照。请区分单行长度与未消费字符数，并核对 ShellTask 处 SCTLR 的 M 位。}
-\par\fillin{说明 top 展示的范围、两次 tick 可能相同的原因，以及发生丢字节后如何重新同步。}
+\par \code{top} 只遍历 \code{g_runQueue}（\code{OsDisplayTasksInfo}），展示当前就绪/运行队列中的 Idle 与 Shell 两个任务，不能从中读出 CPU 占用率；Interrupt 队列与行缓冲是两级不同的容量：环形队列 272 格留一格判满，最多积压 271 个未消费字符；行缓冲 \code{cmd[272]} 也最多保存 271 个字符，因此 271 字符合法、272 字符判定 \code{line too long}，10c 伪满时正好 271 个 \code{z} 被消费成一行，其余 29 个丢弃。\code{tick} 读 \code{g_uniTicks}，该计数只在时钟中断（约 1 ms 一次）中递增，两次读取间隔小于 1 ms 时可能得到相同值；间隔约 250 ms 的两次读数不同（3 与 216）说明时钟中断在推进。发生丢字节后，接收侧把 \code{discard} 保持到下一个可入队的换行，并向 Shell 发布 \code{c=0} 标记，Shell 打印错误并丢弃残行、重新输出提示符，后续命令恢复正常。另从 GDB 断点 \code{ShellTask} 读到 \code{SCTLR=0xc50838}（M 位为 0，未开 MMU）与 \code{UART_IMSC(0x09000038)=0x50}（RXIM bit4 + TRIM bit6）。02 的前缀误匹配复现说明 02 的命令解析只比较输入前 N 字节，03 改为按整行长度与逐字符精确比较，并补充了行缓冲/环形队列满检测和 RX 错误恢复。

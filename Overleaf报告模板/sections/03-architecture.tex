@@ -21,11 +21,12 @@
 \end{tikzpicture}
 \captionof{figure}{启动与串口中断处理的主要步骤}
 \end{center}
-\par\fillin{补充本组的关键函数及调用条件，说明任务阻塞时和收到字符后分别由谁执行。}
+\par 上排启动路径：复位后第一条指令是 \code{OsElxState} 的 \code{mrs x6, currentel}，若为 EL1 直接跳 \code{Start}，否则经 \code{OsEl2Entry → OsEl2SwitchToEl1} 配置 \code{HCR_EL2} 并用 \code{eret} 降到 EL1；\code{Start} 用链接脚本符号 \code{__bss_start__/__bss_end__} 循环清零 BSS，再把 \code{__os_sys_sp_end} 按 16 字节向下对齐写入 \code{sp}，调用 \code{OsEnterMain → main}。lab5 起 \code{main} 依次执行 \code{OsGicConfigRegister → OsHwiInit → OsGicEnableInt(30) → CoreTimerInit → OsTskInit → OsSemInit → PRT_UartInit → ShellTaskInit → PRT_UartInterruptInit → OsActivate}；\code{OsActivate} 先以最低优先级 63 创建 Idle 任务（\code{OsTskIdleBgd}，lab6 打印 IDLE 后死循环，lab10 改为 \code{wfi} 死循环），再置位 \code{OS_FLG_BGD_ACTIVE} 并调用 \code{OsFirstTimeSwitch}，从就绪队列选出最小优先级任务恢复由 \code{OsTskContextInit} 预置的现场进入 \code{OsTskEntry}。
+\par 下排中断路径（lab10）：PL011 FIFO 非空触发 SPI 1，加上 32 偏移得到中断号 33\cite{pl011}；CPU 进 IRQ 向量槽后 \code{OsExcDispatch → OsHwiDispatch} 读取 \code{ICC_IAR1_EL1} 得到 33，\code{OsHwiHandleActive} 分派到 \code{OsUartRxHandle}：在 \code{FR.RXFE==0} 时循环读 \code{DR}，把字符写入 272 格环形队列（保留一格判满，最多 271 个未消费字符），每成功入队一个字符调用 \code{PRT_SemPost(sem_uart_rx)}。若此时 ShellTask(prio 9) 正阻塞在该信号量，\code{OsSemPendListGet} 把它重新挂入就绪队列并触发 \code{OsTskScheduleFastPs}；返回中断时可切换到 ShellTask，由 \code{ShellTask} 在 \code{PRT_SemPend} 返回后取字符、回显、编辑并派发 \code{top}/\code{tick} 等命令。若没有任务就绪，则中断返回时运行 Idle 的 \code{wfi}。
 \section{系统设计思路}
 \subsection{任务管理与同步}
 任务创建、进入就绪队列和实际执行是三个不同的观察点。请从初始栈现场、任务优先级和信号量初值出发，分别预测 lab6 和 lab7 的输出顺序。
-\par\fillin{说明任务在什么条件下被移出就绪队列，何时可以重新参与调度。}
+\par \code{PRT_TaskCreate} 只分配 TCB 与 4 KiB 栈并构造上下文，任务状态为 \code{OS_TSK_SUSPEND|OS_TSK_INUSE}，不在就绪队列；\code{PRT_TaskResume} 清除挂起并把任务挂入 \code{g_runQueue}（\code{OS_TSK_EN_QUE}），随后 \code{OsTskHighestSet()} 重新计算最高优先级；但直到 \code{OsActivate} 置位 \code{OS_FLG_BGD_ACTIVE} 才真正切换。因此 lab6 主函数在 \code{OsActivate} 前打印的 \code{Test1Task} 不是任务事件。任务被移出就绪队列的条件包括：主动阻塞在空信号量（\code{OsSemPendListPut} 调 \code{OsTskReadyDel} 并置 \code{OS_TSK_PEND}）、任务退出（\code{OsTaskExit → OsTskReadyDel}）以及被挂起；重新参与调度的条件是 Post 唤醒（\code{OsSemPendListGet → OsTskReadyAdd}）或 Resume。因为每个优先级只有一个任务且无 \code{PRT_TaskDelay}，lab6/7 中任务一旦获得 CPU 就连续执行到退出，再选下一个最高优先级任务，不能据此推断同优先级轮转。
 \subsection{中断与地址空间}
 同一段输出代码在不同镜像中可能使用不同的地址转换状态。请对照 lab8 和 lab10 的启动汇编，检查 MMU 初始化调用，并在各自的观察点读取控制寄存器。
-\par\fillin{说明地址布局、设备属性和中断号如何影响驱动访问。}
+\par 本组平台的地址布局由 QEMU \code{virt} 设备树与 \code{cpu_config.h} 共同决定：RAM 为 \code{[0x40000000,0x50000000)}，镜像链接在 \code{0x40200000} 起的 16 MiB 区域，页表池位于 \code{0x40a00000} 起的 \code{MMU_MEM} 区域（\code{g_mmu_page_begin} 起预留 \code{0x8000} 字节），GIC 基址 \code{0x08000000}（GICR 相对偏移 \code{0xa0000}），PL011 \code{0x09000000}\cite{book}，非安全物理定时器 PPI 14 对应中断号 30，PL011 SPI 1 对应 33。lab8 的 \code{start.S} 在 C 入口前 \code{BL mmu_init}：建立页表、清 D/I-cache 与 TLB，并用 \code{set_sctlr(get_sctlr()|CR_C|CR_M|CR_I)} 打开 MMU、D-cache、I-cache，随后 \code{main} 在断点处读到 \code{SCTLR=0xc5183d}；lab10 的 \code{start.S} 中 \code{// BL mmu_init} 被注释，\code{ShellTask} 断点读到 \code{SCTLR=0xc50838}，M 位为 0，说明 lab10 的地址访问没有经过页表，PL011/GIC 直接以物理地址访问。设备属性上，RAM 使用 Normal WBWA Inner-Share，GIC 与 PL011 使用 Device-nGnRnE，避免对设备寄存器做合并或缓存访问；这些属性也决定了 PL011 驱动只能用 \code{volatile} 访问。

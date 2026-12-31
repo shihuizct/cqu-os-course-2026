@@ -1,2 +1,2 @@
-bb27213610a5b00d5c3afd38d57740f8c001d92d9d397cf4b730b1bf1e177bc2  /home/zct/os-course/03-qemu-labs-ext/build1/miniEuler.elf
-6d64d39f56c4965d79d12547ee3d92b9b485ca5d4229d089029025aa12349918  /home/zct/os-course/03-qemu-labs-ext/build1/miniEuler.bin
+7ba3106b5b55721063801fc7db5562445f17cf04881fb06a188717abfed42f5b  /home/zct/os-course/03-qemu-labs-ext/build1/miniEuler.elf
+c05901c0d91237509d78064820c01933656e9cd6256ae1eed3f285e856e32543  /home/zct/os-course/03-qemu-labs-ext/build1/miniEuler.bin

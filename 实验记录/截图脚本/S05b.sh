@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+. "/mnt/c/Users/37926/Desktop/project/计算机学习/操作系统/2026年重庆大学操作系统大作业-学生资料/实验记录/截图脚本/common.sh"
+run "uart out/lab5c/serial.uart | grep -E 'rate=|sample='"
+run "cat out/results.txt"
+shot_done S05b
