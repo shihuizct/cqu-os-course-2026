@@ -1,6 +1,6 @@
 \chapter{系统设计}
 \section{UniProton 内核简介}
-本实验从 UniProton 课程代码\cite{course}中选取启动、异常、中断、任务、同步、分页与串口交互等模块，在 AArch64 单核虚拟机上观察内核行为。八个实验分别构建独立的程序，后续目录中保留的模块是否生效，需要结合启动路径和运行现场判断。
+本实验从 UniProton 课程代码中选取启动、异常、中断、任务、同步、分页与串口交互等模块，在 AArch64 单核虚拟机上观察内核行为。八个实验分别构建独立的程序，后续目录中保留的模块是否生效，需要结合启动路径和运行现场判断。
 \subsection{实验范围与版本选择}
 \begin{records}{源码包}{本组使用场景}{对应材料}
 01 课程原版 & 板级配置和工具链阅读 & \code{01-kp-source/lab10/src/}\newline\code{include/cpu_config.h}、原工具链\newline \code{/opt/buildtools/.../}\newline\code{aarch64-none-elf-gcc}\\
@@ -9,9 +9,9 @@
 \end{records}
 本组未改动 01、02、03 三个源码包的原始文件；所有附加实验（组号标记、lab2 长度边界）在独立副本 \code{03-qemu-labs-ext} 中进行；S11 改进放在仓库的 \code{05-improvements/lab5-cval} 目录，以默认关闭的 CMake 选项 \code{-DUSE_CVAL=ON/OFF} 实现，均不改动 03 主目录，保持 12 个用例默认通过。三个压缩包的校验值（在 ZIP 所在目录运行 \code{sha256sum 0*.zip} 得到）为：01 \code{85efe4ac4a9fd52593fabc7419de426f371199344fa68ba21e26ec149c1a9b57}，02 \code{0c0e60ce433a9d9590cf9a3a52459527f20e0526028bd33a65b140cdf7747fa9}，03 \code{3a3af42f3d3afa5f7dbcc4fa894bbc84127457fb521f71b0d3ae58eb695d76e9}。\code{samples/} 目录只是指导书的参考记录，本报告所有数字均来自本组在 WSL 中的实际运行（见 实验记录/）。
 \subsection{核心功能模块}
-启动汇编建立运行环境，异常向量将不同来源的事件送到对应处理函数。任务调度器根据就绪状态和优先级选择任务。信号量使任务在等待输入时可以让出处理器。分页实验另行检查普通内存与设备内存的映射属性。
-\par 各实验实际启用的功能随 \code{check.py} 逐例构建而定：lab1 只有启动汇编与 \code{main} 的 MMIO 写串口；lab2 启用 \code{PRT_Printf/vsnprintf_s} 与轮询发送；lab4 启用异常向量与低 EL 同步异常处理；lab5 起启用 GICv3、通用定时器与 \code{OsTickDispatcher}；lab6 启用 TCB、任务栈池、单就绪队列与抢占式优先级调度；lab7 增加计数信号量；lab8 在 \code{start.S} 中调用 \code{mmu_init} 打开 MMU，而 lab10 的 \code{start.S} 中该调用被注释，仅保留代码不启用；lab10 启用 PL011 接收中断、环形队列与 Shell 任务。
-\par 只保留接口或未实现的功能主要有：\code{PRT_TaskDelay} 仅声明（\code{main.c} 中调用被注释，调用会链接失败）；无同优先级时间片轮转；信号量有限等待直接返回 \code{0x02000712}，未实现超时唤醒；未实现互斥所有权与优先级继承；\code{mmu.c} 将同一页表基址写入 \code{TTBR1_EL1} 但未验证高半区；任务退出后未回收 4 KiB 栈块；PL011 未使用 DMA。01 仅用于阅读，02 仅用于对照。
+启动汇编建立运行环境，异常向量将不同来源的事件送到对应处理函数。任务调度器根据就绪状态和优先级选择任务\cite{tanenbaum,silberschatz}。信号量使任务在等待输入时可以让出处理器\cite{ostep}。分页实验另行检查普通内存与设备内存的映射属性。
+\par 各实验实际启用的功能随 \code{check.py} 逐例构建而定：lab1 只有启动汇编与 \code{main} 的 MMIO 写串口；lab2 启用 \code{PRT_Printf/vsnprintf_s} 与轮询发送；lab4 启用异常向量与低 EL 同步异常处理；lab5 起启用 GICv3、通用定时器与 \code{OsTickDispatcher}；lab6 启用 TCB、任务栈池、单就绪队列与抢占式优先级调度；lab7 增加计数信号量；lab8 在 \code{start.S} 中调用 \code{mmu_init} 打开 MMU，而 lab10 的 \code{start.S} 中该调用被注释，仅保留代码不启用；lab10 启用 PL011 接收中断、环形队列与 Shell 任务（实时内核任务/信号量/Tick 的组织方式可参见\cite{labrosse}）。
+\par 只保留接口或未实现的功能主要有：\code{PRT_TaskDelay} 仅声明（\code{main.c} 中调用被注释，调用会链接失败）；无同优先级时间片轮转；信号量有限等待直接返回 \code{0x02000712}，未实现超时唤醒；未实现互斥所有权与优先级继承\cite{sha1990}；\code{mmu.c} 将同一页表基址写入 \code{TTBR1_EL1} 但未验证高半区；任务退出后未回收 4 KiB 栈块；PL011 未使用 DMA。01 仅用于阅读，02 仅用于对照。
 \section{系统总体架构}
 \subsection{模块划分与源文件组织}
 \begin{records}{功能}{相对当前 lab 的路径}{本组重点分析的内容}
