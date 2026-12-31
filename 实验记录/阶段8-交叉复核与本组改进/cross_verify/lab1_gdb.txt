@@ -1,0 +1,13 @@
+__text_start () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab1/src/bsp/start.S:28
+28	    MRS    x6, CurrentEL // 把系统寄存器 CurrentEL 的值读入到通用寄存器 x6 中
+=> 0x40200000 <__text_start>:	mrs	x6, currentel
+Breakpoint 1 at 0x402000d8: file /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab1/src/main.c, line 11.
+
+Breakpoint 1, main () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab1/src/main.c:11
+11	    for (int i = 0; i < length; i++) {
+pc             0x402000d8          0x402000d8 <main>
+sp             0x40220140          0x40220140
+cpsr           0x600003c5          1610613701
+0x40220148 <out_str>:	"AArch64 Bare Metal [OS-L1]\r\n"
+$1 = 0x40220140
+[Inferior 1 (process 1) detached]

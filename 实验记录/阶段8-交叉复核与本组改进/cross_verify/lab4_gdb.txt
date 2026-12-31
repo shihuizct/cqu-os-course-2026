@@ -1,0 +1,14 @@
+__text_start () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab4/src/bsp/start.S:28
+28	    MRS    x6, CurrentEL // 把系统寄存器 CurrentEL 的值读入到通用寄存器 x6 中
+=> 0x40200000 <__text_start>:	mrs	x6, currentel
+Breakpoint 1 at 0x40202a84: file /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab4/src/bsp/prt_exc.c, line 26.
+
+Breakpoint 1, OsExcHandleFromLowElEntry (excType=8, excRegs=0x40224b60) at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab4/src/bsp/prt_exc.c:26
+26	    int ExcClass = (excRegs->esr&0xfc000000)>>26;
+pc             0x40202a84          0x40202a84 <OsExcHandleFromLowElEntry>
+sp             0x40224b60          0x40224b60
+cpsr           0x3c5               965
+$1 = 0x56000000
+$2 = 0x1
+0x402047c8 <Test_SVC_str>:	"Hello, my first system call!"
+[Inferior 1 (process 1) detached]

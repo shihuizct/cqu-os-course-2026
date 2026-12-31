@@ -1,0 +1,14 @@
+__text_start () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab8/src/bsp/start.S:30
+30	    MRS    x6, CurrentEL // 把系统寄存器 CurrentEL 的值读入到通用寄存器 x6 中
+=> 0x40200000 <__text_start>:	mrs	x6, currentel
+Breakpoint 1 at 0x40200110: file /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab8/src/main.c, line 49.
+
+Breakpoint 1, main () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab8/src/main.c:49
+49	    asm volatile("mrs %0,sctlr_el1; mrs %1,ttbr0_el1; mrs %2,tcr_el1; mrs %3,mair_el1"
+pc             0x40200110          0x40200110 <main>
+sp             0x40227e10          0x40227e10
+cpsr           0x600003c5          1610613701
+0x40a00000:	0x0000000040a02003	0x0000000040a01003
+SCTLR          0xc5183d            12916797
+TTBR0_EL1      0x40a00000          1084227584
+[Inferior 1 (process 1) detached]

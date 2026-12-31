@@ -1,0 +1,13 @@
+__text_start () at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab10/src/bsp/start.S:30
+30	    MRS    x6, CurrentEL // 把系统寄存器 CurrentEL 的值读入到通用寄存器 x6 中
+=> 0x40200000 <__text_start>:	mrs	x6, currentel
+Breakpoint 1 at 0x402036cc: file /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab10/src/kernel/shell/shmsg.c, line 17.
+
+Breakpoint 1, ShellTask (param1=1076003072, param2=0, param3=0, param4=0) at /home/siqi0/cqu-os-course-2026/03-qemu-labs/lab10/src/kernel/shell/shmsg.c:17
+17	    ShellCB *q = (ShellCB *)param1;
+pc             0x402036cc          0x402036cc <ShellTask>
+sp             0x4022b7e0          0x4022b7e0 <stackMem+12256>
+cpsr           0x305               773
+SCTLR          0xc50838            12912696
+0x9000038:	0x00000050
+[Inferior 1 (process 1) detached]

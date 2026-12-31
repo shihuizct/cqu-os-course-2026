@@ -1,0 +1,3645 @@
+{
+  "started_at": "2026-12-30T14:07:53",
+  "finished_at": "2026-12-30T14:08:13",
+  "n_rounds": 10,
+  "execution_order": "interleaved_per_round (tval_1000 -> cval_1000 -> tval_500 -> cval_500)",
+  "fixed_conditions": {
+    "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "gcc_version": "aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "host_uname": "Linux sandbox 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux",
+    "qemu_cmd": "qemu-system-aarch64 -machine virt,gic-version=3 -cpu cortex-a53 -smp 1 -m 256M -display none -serial stdio -monitor none -nic none",
+    "sampling_method": "10 cumulative samples every 50 ms (CNTFRQ/20 = 3,125,000 cycles), total window ~0.5 s (31,250,000 cycles), identical unmodified main.c"
+  },
+  "baseline_parity": {
+    "tval_1000": {
+      "ref_path": "03-qemu-labs/out/lab5/miniEuler.bin",
+      "ref_sha256": "11b1024461b6fff5e805ffe6d1567dfb18b3bea9bd1a45c2f3d9b333812b4a26",
+      "var_sha256": "11b1024461b6fff5e805ffe6d1567dfb18b3bea9bd1a45c2f3d9b333812b4a26",
+      "exact_match": true
+    },
+    "tval_500": {
+      "ref_path": "03-qemu-labs/out/lab5c/miniEuler.bin",
+      "ref_sha256": "d6babf57edcff0da6f0a7cb82d5a361b5dbfaf79f4262864dde0223aed6b2f0d",
+      "var_sha256": "d6babf57edcff0da6f0a7cb82d5a361b5dbfaf79f4262864dde0223aed6b2f0d",
+      "exact_match": true
+    }
+  },
+  "build_meta": {
+    "tval_1000": {
+      "target_hz": 1000,
+      "control": "OFF",
+      "use_cval": "OFF",
+      "elf_sha256": "287cfe4dfe47deadb70f0bdb18478c8ee8d52fea4d8f2f706424294242a5387a",
+      "bin_sha256": "11b1024461b6fff5e805ffe6d1567dfb18b3bea9bd1a45c2f3d9b333812b4a26",
+      "bin_bytes": 152792,
+      "size_output": "text\t   data\t    bss\t    dec\t    hex\tfilename\n  14072\t     32\t 131112\t 145216\t  23740\t/home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/out/tval_1000/miniEuler.elf"
+    },
+    "cval_1000": {
+      "target_hz": 1000,
+      "control": "OFF",
+      "use_cval": "ON",
+      "elf_sha256": "bb45efd08fb38e2e89b82656eb418617b09b6d6e92e76c74721ab781e3202a2a",
+      "bin_sha256": "044b5e277bee6a7821fd84be6476fdda0af416d3fec361609f6ea6e809716601",
+      "bin_bytes": 152840,
+      "size_output": "text\t   data\t    bss\t    dec\t    hex\tfilename\n  14120\t     32\t 131136\t 145288\t  23788\t/home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/out/cval_1000/miniEuler.elf"
+    },
+    "tval_500": {
+      "target_hz": 500,
+      "control": "ON",
+      "use_cval": "OFF",
+      "elf_sha256": "3d1900ed45e5fbfcdece39d44d742a696f051701bc5dba222004ca2c96e386b7",
+      "bin_sha256": "d6babf57edcff0da6f0a7cb82d5a361b5dbfaf79f4262864dde0223aed6b2f0d",
+      "bin_bytes": 152792,
+      "size_output": "text\t   data\t    bss\t    dec\t    hex\tfilename\n  14072\t     32\t 131112\t 145216\t  23740\t/home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/out/tval_500/miniEuler.elf"
+    },
+    "cval_500": {
+      "target_hz": 500,
+      "control": "ON",
+      "use_cval": "ON",
+      "elf_sha256": "350be3887bfed72949862da419ab437c0f746aed3280d99072aa830f503cf5c8",
+      "bin_sha256": "ce630699281b3fbfe12a9f4b3d2f92f779c3943af75354a8cf952fef7be90a0f",
+      "bin_bytes": 152840,
+      "size_output": "text\t   data\t    bss\t    dec\t    hex\tfilename\n  14120\t     32\t 131136\t 145288\t  23788\t/home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/out/cval_500/miniEuler.elf"
+    }
+  },
+  "variants": {
+    "tval_1000": {
+      "n_rounds": 10,
+      "target_hz": 1000,
+      "cntfrq_hz": 62500000,
+      "mean_observed_hz": 875.597186527528,
+      "sd_observed_hz": 11.651873793309866,
+      "median_observed_hz": 877.9997330880832,
+      "min_observed_hz": 845.9995668482218,
+      "max_observed_hz": 885.9996030721778,
+      "range_observed_hz": 40.000036223956045,
+      "mean_error_pct": -12.440281347247197,
+      "mean_abs_error_hz": 124.40281347247196,
+      "mean_final_ticks": 437.8,
+      "sd_final_ticks": 5.827139568909908,
+      "mean_final_cycles": 31250099.4,
+      "ideal_cycles_per_tick": 62500.0,
+      "mean_cycles_per_tick": 71391.4935597573,
+      "mean_excess_cycles_per_tick": 8891.493559757306,
+      "mean_excess_us_per_tick": 142.2638969561169,
+      "per_sample": [
+        {
+          "sample": 1,
+          "target_ms": 50,
+          "ideal_ticks": 50,
+          "mean_ticks": 43.7,
+          "sd_ticks": 1.5670212364724212,
+          "mean_cycles": 3128124.4,
+          "mean_observed_hz": 873.127603823652,
+          "sd_observed_hz": 31.325251651263894
+        },
+        {
+          "sample": 2,
+          "target_ms": 100,
+          "ideal_ticks": 100,
+          "mean_ticks": 87.6,
+          "sd_ticks": 1.837873166945363,
+          "mean_cycles": 6250011.2,
+          "mean_observed_hz": 875.9984310428899,
+          "sd_observed_hz": 18.37874362726137
+        },
+        {
+          "sample": 3,
+          "target_ms": 150,
+          "ideal_ticks": 150,
+          "mean_ticks": 131.5,
+          "sd_ticks": 2.223610677354389,
+          "mean_cycles": 9375012.3,
+          "mean_observed_hz": 876.6655162327236,
+          "sd_observed_hz": 14.824035474876988
+        },
+        {
+          "sample": 4,
+          "target_ms": 200,
+          "ideal_ticks": 200,
+          "mean_ticks": 175.4,
+          "sd_ticks": 2.1705094128132942,
+          "mean_cycles": 12500316.1,
+          "mean_observed_hz": 876.9777565450252,
+          "sd_observed_hz": 10.846336902566026
+        },
+        {
+          "sample": 5,
+          "target_ms": 250,
+          "ideal_ticks": 250,
+          "mean_ticks": 219.2,
+          "sd_ticks": 2.5298221281347035,
+          "mean_cycles": 15625013.6,
+          "mean_observed_hz": 876.7992361992414,
+          "sd_observed_hz": 10.119218104368262
+        },
+        {
+          "sample": 6,
+          "target_ms": 300,
+          "ideal_ticks": 300,
+          "mean_ticks": 262.6,
+          "sd_ticks": 3.9777157040470126,
+          "mean_cycles": 18750318.3,
+          "mean_observed_hz": 875.3185619659587,
+          "sd_observed_hz": 13.265383330344498
+        },
+        {
+          "sample": 7,
+          "target_ms": 350,
+          "ideal_ticks": 350,
+          "mean_ticks": 306.5,
+          "sd_ticks": 4.377975178854566,
+          "mean_cycles": 21875011.4,
+          "mean_observed_hz": 875.7138301782031,
+          "sd_observed_hz": 12.508557591664621
+        },
+        {
+          "sample": 8,
+          "target_ms": 400,
+          "ideal_ticks": 400,
+          "mean_ticks": 350.5,
+          "sd_ticks": 4.453463071962463,
+          "mean_cycles": 25000014,
+          "mean_observed_hz": 876.2495088302953,
+          "sd_observed_hz": 11.13361082460964
+        },
+        {
+          "sample": 9,
+          "target_ms": 450,
+          "ideal_ticks": 450,
+          "mean_ticks": 394,
+          "sd_ticks": 4.618802153517006,
+          "mean_cycles": 28125016.3,
+          "mean_observed_hz": 875.5550526662207,
+          "sd_observed_hz": 10.2644196871779
+        },
+        {
+          "sample": 10,
+          "target_ms": 500,
+          "ideal_ticks": 500,
+          "mean_ticks": 437.8,
+          "sd_ticks": 5.827139568909908,
+          "mean_cycles": 31250099.4,
+          "mean_observed_hz": 875.597186527528,
+          "sd_observed_hz": 11.651873793309866
+        }
+      ]
+    },
+    "cval_1000": {
+      "n_rounds": 10,
+      "target_hz": 1000,
+      "cntfrq_hz": 62500000,
+      "mean_observed_hz": 999.3858421856463,
+      "sd_observed_hz": 1.9409681990145458,
+      "median_observed_hz": 999.9996640001132,
+      "min_observed_hz": 993.8617498551481,
+      "max_observed_hz": 999.9997440000656,
+      "range_observed_hz": 6.137994144917457,
+      "mean_error_pct": -0.0614157814353689,
+      "mean_abs_error_hz": 0.614157814353689,
+      "mean_final_ticks": 499.7,
+      "sd_final_ticks": 0.9486832980505138,
+      "mean_final_cycles": 31250445.1,
+      "ideal_cycles_per_tick": 62500.0,
+      "mean_cycles_per_tick": 62538.621806036215,
+      "mean_excess_cycles_per_tick": 38.621806036215276,
+      "mean_excess_us_per_tick": 0.6179488965794444,
+      "per_sample": [
+        {
+          "sample": 1,
+          "target_ms": 50,
+          "ideal_ticks": 50,
+          "mean_ticks": 50.1,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 3127688.6,
+          "mean_observed_hz": 1001.1384798627486,
+          "sd_observed_hz": 6.281546406343131
+        },
+        {
+          "sample": 2,
+          "target_ms": 100,
+          "ideal_ticks": 100,
+          "mean_ticks": 100,
+          "sd_ticks": 0.0,
+          "mean_cycles": 6250016.8,
+          "mean_observed_hz": 999.9973120087398,
+          "sd_observed_hz": 0.0012972097069857693
+        },
+        {
+          "sample": 3,
+          "target_ms": 150,
+          "ideal_ticks": 150,
+          "mean_ticks": 150,
+          "sd_ticks": 0.0,
+          "mean_cycles": 9375409.9,
+          "mean_observed_hz": 999.9562956130226,
+          "sd_observed_hz": 0.13483241724154985
+        },
+        {
+          "sample": 4,
+          "target_ms": 200,
+          "ideal_ticks": 200,
+          "mean_ticks": 199.9,
+          "sd_ticks": 0.7378647873726218,
+          "mean_cycles": 12500388.3,
+          "mean_observed_hz": 999.4687953255327,
+          "sd_observed_hz": 3.6402009755525517
+        },
+        {
+          "sample": 5,
+          "target_ms": 250,
+          "ideal_ticks": 250,
+          "mean_ticks": 249.8,
+          "sd_ticks": 0.6324555320336759,
+          "mean_cycles": 15625406.7,
+          "mean_observed_hz": 999.1741809756631,
+          "sd_observed_hz": 2.609332760996611
+        },
+        {
+          "sample": 6,
+          "target_ms": 300,
+          "ideal_ticks": 300,
+          "mean_ticks": 299.8,
+          "sd_ticks": 0.6324555320336759,
+          "mean_cycles": 18750133.4,
+          "mean_observed_hz": 999.326263081533,
+          "sd_observed_hz": 2.128725490736364
+        },
+        {
+          "sample": 7,
+          "target_ms": 350,
+          "ideal_ticks": 350,
+          "mean_ticks": 349.8,
+          "sd_ticks": 0.6324555320336759,
+          "mean_cycles": 21875244.7,
+          "mean_observed_hz": 999.417446757442,
+          "sd_observed_hz": 1.8400909921012054
+        },
+        {
+          "sample": 8,
+          "target_ms": 400,
+          "ideal_ticks": 400,
+          "mean_ticks": 399.8,
+          "sd_ticks": 0.6324555320336759,
+          "mean_cycles": 25000011.5,
+          "mean_observed_hz": 999.4995403002256,
+          "sd_observed_hz": 1.5811870765500797
+        },
+        {
+          "sample": 9,
+          "target_ms": 450,
+          "ideal_ticks": 450,
+          "mean_ticks": 449.8,
+          "sd_ticks": 0.6324555320336759,
+          "mean_cycles": 28125021.6,
+          "mean_observed_hz": 999.554787731038,
+          "sd_observed_hz": 1.4053241784131678
+        },
+        {
+          "sample": 10,
+          "target_ms": 500,
+          "ideal_ticks": 500,
+          "mean_ticks": 499.7,
+          "sd_ticks": 0.9486832980505138,
+          "mean_cycles": 31250445.1,
+          "mean_observed_hz": 999.3858421856463,
+          "sd_observed_hz": 1.9409681990145458
+        }
+      ]
+    },
+    "tval_500": {
+      "n_rounds": 10,
+      "target_hz": 500,
+      "cntfrq_hz": 62500000,
+      "mean_observed_hz": 452.5998135488801,
+      "sd_observed_hz": 6.04063233526691,
+      "median_observed_hz": 455.99982489606725,
+      "min_observed_hz": 439.9997888001014,
+      "max_observed_hz": 457.99983878405675,
+      "range_observed_hz": 18.000049983955364,
+      "mean_error_pct": -9.480037290223981,
+      "mean_abs_error_hz": 47.40018645111991,
+      "mean_final_ticks": 226.3,
+      "sd_final_ticks": 3.020301677353145,
+      "mean_final_cycles": 31250012.9,
+      "ideal_cycles_per_tick": 125000.0,
+      "mean_cycles_per_tick": 138113.5778388948,
+      "mean_excess_cycles_per_tick": 13113.577838894795,
+      "mean_excess_us_per_tick": 209.81724542231672,
+      "per_sample": [
+        {
+          "sample": 1,
+          "target_ms": 50,
+          "ideal_ticks": 25,
+          "mean_ticks": 22.7,
+          "sd_ticks": 0.6749485577105528,
+          "mean_cycles": 3128103.6,
+          "mean_observed_hz": 453.54901107527763,
+          "sd_observed_hz": 13.464949269566421
+        },
+        {
+          "sample": 2,
+          "target_ms": 100,
+          "ideal_ticks": 50,
+          "mean_ticks": 45.2,
+          "sd_ticks": 0.9189365834726815,
+          "mean_cycles": 6250148.3,
+          "mean_observed_hz": 451.9891075819058,
+          "sd_observed_hz": 9.179964200852748
+        },
+        {
+          "sample": 3,
+          "target_ms": 150,
+          "ideal_ticks": 75,
+          "mean_ticks": 67.9,
+          "sd_ticks": 0.8755950357709131,
+          "mean_cycles": 9375013.8,
+          "mean_observed_hz": 452.6660012810947,
+          "sd_observed_hz": 5.837372550845775
+        },
+        {
+          "sample": 4,
+          "target_ms": 200,
+          "ideal_ticks": 100,
+          "mean_ticks": 90.7,
+          "sd_ticks": 1.0593499054713802,
+          "mean_cycles": 12500186.1,
+          "mean_observed_hz": 453.4932291651482,
+          "sd_observed_hz": 5.294869417432377
+        },
+        {
+          "sample": 5,
+          "target_ms": 250,
+          "ideal_ticks": 125,
+          "mean_ticks": 113.4,
+          "sd_ticks": 1.1737877907772674,
+          "mean_cycles": 15625013.3,
+          "mean_observed_hz": 453.59961413156395,
+          "sd_observed_hz": 4.695172761405771
+        },
+        {
+          "sample": 6,
+          "target_ms": 300,
+          "ideal_ticks": 150,
+          "mean_ticks": 135.9,
+          "sd_ticks": 1.286683937707919,
+          "mean_cycles": 18750013.3,
+          "mean_observed_hz": 452.99967941357704,
+          "sd_observed_hz": 4.289029446950907
+        },
+        {
+          "sample": 7,
+          "target_ms": 350,
+          "ideal_ticks": 175,
+          "mean_ticks": 158.7,
+          "sd_ticks": 1.5670212364724212,
+          "mean_cycles": 21875013.4,
+          "mean_observed_hz": 453.4282945961122,
+          "sd_observed_hz": 4.477303789765728
+        },
+        {
+          "sample": 8,
+          "target_ms": 400,
+          "ideal_ticks": 200,
+          "mean_ticks": 181.2,
+          "sd_ticks": 1.9321835661585918,
+          "mean_cycles": 25000028.6,
+          "mean_observed_hz": 452.99948018124115,
+          "sd_observed_hz": 4.830287732911082
+        },
+        {
+          "sample": 9,
+          "target_ms": 450,
+          "ideal_ticks": 225,
+          "mean_ticks": 203.6,
+          "sd_ticks": 2.836272984824353,
+          "mean_cycles": 28125193.6,
+          "mean_observed_hz": 452.44129662177585,
+          "sd_observed_hz": 6.300120905956746
+        },
+        {
+          "sample": 10,
+          "target_ms": 500,
+          "ideal_ticks": 250,
+          "mean_ticks": 226.3,
+          "sd_ticks": 3.020301677353145,
+          "mean_cycles": 31250012.9,
+          "mean_observed_hz": 452.5998135488801,
+          "sd_observed_hz": 6.04063233526691
+        }
+      ]
+    },
+    "cval_500": {
+      "n_rounds": 10,
+      "target_hz": 500,
+      "cntfrq_hz": 62500000,
+      "mean_observed_hz": 499.39979870728973,
+      "sd_observed_hz": 1.8973847400130004,
+      "median_observed_hz": 499.9998160000679,
+      "min_observed_hz": 493.9997470721295,
+      "max_observed_hz": 499.9998720000328,
+      "range_observed_hz": 6.0001249279033,
+      "mean_error_pct": -0.12004025854205339,
+      "mean_abs_error_hz": 0.6002012927102669,
+      "mean_final_ticks": 249.7,
+      "sd_final_ticks": 0.9486832980505138,
+      "mean_final_cycles": 31250012.6,
+      "ideal_cycles_per_tick": 125000.0,
+      "mean_cycles_per_tick": 125151.87234008097,
+      "mean_excess_cycles_per_tick": 151.87234008096857,
+      "mean_excess_us_per_tick": 2.4299574412954974,
+      "per_sample": [
+        {
+          "sample": 1,
+          "target_ms": 50,
+          "ideal_ticks": 25,
+          "mean_ticks": 25,
+          "sd_ticks": 0.0,
+          "mean_cycles": 3127669.6,
+          "mean_observed_hz": 499.57325135453397,
+          "sd_observed_hz": 0.11242445054657657
+        },
+        {
+          "sample": 2,
+          "target_ms": 100,
+          "ideal_ticks": 50,
+          "mean_ticks": 50,
+          "sd_ticks": 0.0,
+          "mean_cycles": 6250012.8,
+          "mean_observed_hz": 499.99897600220413,
+          "sd_observed_hz": 0.00024382041547731556
+        },
+        {
+          "sample": 3,
+          "target_ms": 150,
+          "ideal_ticks": 75,
+          "mean_ticks": 74.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 9375013.4,
+          "mean_observed_hz": 499.33261966328456,
+          "sd_observed_hz": 2.1081932077432524
+        },
+        {
+          "sample": 4,
+          "target_ms": 200,
+          "ideal_ticks": 100,
+          "mean_ticks": 99.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 12500014.3,
+          "mean_observed_hz": 499.499428560769,
+          "sd_observed_hz": 1.581132863129035
+        },
+        {
+          "sample": 5,
+          "target_ms": 250,
+          "ideal_ticks": 125,
+          "mean_ticks": 124.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 15625012.2,
+          "mean_observed_hz": 499.59961000992314,
+          "sd_observed_hz": 1.2649524980120157
+        },
+        {
+          "sample": 6,
+          "target_ms": 300,
+          "ideal_ticks": 150,
+          "mean_ticks": 149.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 18750027.6,
+          "mean_observed_hz": 499.6659310074245,
+          "sd_observed_hz": 1.0540114034490058
+        },
+        {
+          "sample": 7,
+          "target_ms": 350,
+          "ideal_ticks": 175,
+          "mean_ticks": 174.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 21875017.2,
+          "mean_observed_hz": 499.71389298977,
+          "sd_observed_hz": 0.9036254572936455
+        },
+        {
+          "sample": 8,
+          "target_ms": 400,
+          "ideal_ticks": 200,
+          "mean_ticks": 199.9,
+          "sd_ticks": 0.31622776601683794,
+          "mean_cycles": 25000012,
+          "mean_observed_hz": 499.74976016011874,
+          "sd_observed_hz": 0.790597018975837
+        },
+        {
+          "sample": 9,
+          "target_ms": 450,
+          "ideal_ticks": 225,
+          "mean_ticks": 224.7,
+          "sd_ticks": 0.9486832980505138,
+          "mean_cycles": 28125016.6,
+          "mean_observed_hz": 499.3330391231846,
+          "sd_observed_hz": 2.108315934878262
+        },
+        {
+          "sample": 10,
+          "target_ms": 500,
+          "ideal_ticks": 250,
+          "mean_ticks": 249.7,
+          "sd_ticks": 0.9486832980505138,
+          "mean_cycles": 31250012.6,
+          "mean_observed_hz": 499.39979870728973,
+          "sd_observed_hz": 1.8973847400130004
+        }
+      ]
+    }
+  },
+  "rounds": {
+    "tval_1000": [
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250877,
+        "final_ticks": 443,
+        "observed_hz": 885.9751359937835,
+        "error_pct": -11.40248640062165,
+        "cycles_per_tick": 70543.74040632055,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8043.740406320547,
+        "excess_us_per_tick": 128.69984650112875,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127449,
+            "ticks": 44,
+            "observed_hz": 879.3109016326085
+          },
+          {
+            "sample": 2,
+            "cycles": 6250009,
+            "ticks": 89,
+            "observed_hz": 889.9987184018455
+          },
+          {
+            "sample": 3,
+            "cycles": 9375011,
+            "ticks": 133,
+            "observed_hz": 886.6656263123318
+          },
+          {
+            "sample": 4,
+            "cycles": 12500007,
+            "ticks": 177,
+            "observed_hz": 884.9995044002775
+          },
+          {
+            "sample": 5,
+            "cycles": 15625009,
+            "ticks": 221,
+            "observed_hz": 883.9994908162932
+          },
+          {
+            "sample": 6,
+            "cycles": 18750010,
+            "ticks": 266,
+            "observed_hz": 886.66619377803
+          },
+          {
+            "sample": 7,
+            "cycles": 21875009,
+            "ticks": 309,
+            "observed_hz": 882.8567796246392
+          },
+          {
+            "sample": 8,
+            "cycles": 25000024,
+            "ticks": 354,
+            "observed_hz": 884.9991504008157
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 399,
+            "observed_hz": 886.6663514075195
+          },
+          {
+            "sample": 10,
+            "cycles": 31250877,
+            "ticks": 443,
+            "observed_hz": 885.9751359937835
+          }
+        ],
+        "round": 1,
+        "wall_s": 0.6572,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_01.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250010,
+        "final_ticks": 441,
+        "observed_hz": 881.9997177600903,
+        "error_pct": -11.800028223990966,
+        "cycles_per_tick": 70861.70068027212,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8361.700680272115,
+        "excess_us_per_tick": 133.78721088435387,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3126958,
+            "ticks": 45,
+            "observed_hz": 899.4364490984528
+          },
+          {
+            "sample": 2,
+            "cycles": 6250012,
+            "ticks": 89,
+            "observed_hz": 889.9982912032809
+          },
+          {
+            "sample": 3,
+            "cycles": 9375012,
+            "ticks": 133,
+            "observed_hz": 886.6655317347861
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 177,
+            "observed_hz": 884.9992920005664
+          },
+          {
+            "sample": 5,
+            "cycles": 15625013,
+            "ticks": 221,
+            "observed_hz": 883.999264512612
+          },
+          {
+            "sample": 6,
+            "cycles": 18750019,
+            "ticks": 265,
+            "observed_hz": 883.3324382231293
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 309,
+            "observed_hz": 882.8566989063457
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 353,
+            "observed_hz": 882.4996470001412
+          },
+          {
+            "sample": 9,
+            "cycles": 28125009,
+            "ticks": 397,
+            "observed_hz": 882.2219399112015
+          },
+          {
+            "sample": 10,
+            "cycles": 31250010,
+            "ticks": 441,
+            "observed_hz": 881.9997177600903
+          }
+        ],
+        "round": 2,
+        "wall_s": 0.5358,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_02.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 439,
+        "observed_hz": 877.9996909441088,
+        "error_pct": -12.20003090558912,
+        "cycles_per_tick": 71184.53530751709,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8684.535307517086,
+        "excess_us_per_tick": 138.95256492027337,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3130670,
+            "ticks": 45,
+            "observed_hz": 898.3699974765785
+          },
+          {
+            "sample": 2,
+            "cycles": 6250009,
+            "ticks": 88,
+            "observed_hz": 879.9987328018248
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 133,
+            "observed_hz": 886.6657208898977
+          },
+          {
+            "sample": 4,
+            "cycles": 12500012,
+            "ticks": 176,
+            "observed_hz": 879.9991552008111
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 220,
+            "observed_hz": 879.9994368003604
+          },
+          {
+            "sample": 6,
+            "cycles": 18750009,
+            "ticks": 264,
+            "observed_hz": 879.9995776002028
+          },
+          {
+            "sample": 7,
+            "cycles": 21875010,
+            "ticks": 309,
+            "observed_hz": 882.8567392654907
+          },
+          {
+            "sample": 8,
+            "cycles": 25000017,
+            "ticks": 353,
+            "observed_hz": 882.4993999004081
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 394,
+            "observed_hz": 875.5552131161833
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 439,
+            "observed_hz": 877.9996909441088
+          }
+        ],
+        "round": 3,
+        "wall_s": 0.5346,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_03.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250014,
+        "final_ticks": 443,
+        "observed_hz": 885.9996030721778,
+        "error_pct": -11.400039692782219,
+        "cycles_per_tick": 70541.79232505643,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8041.7923250564345,
+        "excess_us_per_tick": 128.66867720090295,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127235,
+            "ticks": 45,
+            "observed_hz": 899.3567800309219
+          },
+          {
+            "sample": 2,
+            "cycles": 6250010,
+            "ticks": 89,
+            "observed_hz": 889.9985760022784
+          },
+          {
+            "sample": 3,
+            "cycles": 9375021,
+            "ticks": 133,
+            "observed_hz": 886.6646805377823
+          },
+          {
+            "sample": 4,
+            "cycles": 12500011,
+            "ticks": 177,
+            "observed_hz": 884.9992212006854
+          },
+          {
+            "sample": 5,
+            "cycles": 15625034,
+            "ticks": 221,
+            "observed_hz": 883.9980764201857
+          },
+          {
+            "sample": 6,
+            "cycles": 18750027,
+            "ticks": 265,
+            "observed_hz": 883.332061335165
+          },
+          {
+            "sample": 7,
+            "cycles": 21875009,
+            "ticks": 310,
+            "observed_hz": 885.7139213062724
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 354,
+            "observed_hz": 884.9996106001713
+          },
+          {
+            "sample": 9,
+            "cycles": 28125012,
+            "ticks": 398,
+            "observed_hz": 884.4440670816425
+          },
+          {
+            "sample": 10,
+            "cycles": 31250014,
+            "ticks": 443,
+            "observed_hz": 885.9996030721778
+          }
+        ],
+        "round": 4,
+        "wall_s": 0.5348,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_04.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 438,
+        "observed_hz": 875.9996636161292,
+        "error_pct": -12.400033638387082,
+        "cycles_per_tick": 71347.0593607306,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8847.059360730593,
+        "excess_us_per_tick": 141.5529497716895,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127689,
+            "ticks": 44,
+            "observed_hz": 879.2434286145458
+          },
+          {
+            "sample": 2,
+            "cycles": 6250009,
+            "ticks": 87,
+            "observed_hz": 869.998747201804
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 131,
+            "observed_hz": 873.3324017787714
+          },
+          {
+            "sample": 4,
+            "cycles": 12500015,
+            "ticks": 175,
+            "observed_hz": 874.99895000126
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 219,
+            "observed_hz": 875.9993272325166
+          },
+          {
+            "sample": 6,
+            "cycles": 18750012,
+            "ticks": 263,
+            "observed_hz": 876.6661056003591
+          },
+          {
+            "sample": 7,
+            "cycles": 21875010,
+            "ticks": 307,
+            "observed_hz": 877.1424561634486
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 350,
+            "observed_hz": 874.9995450002366
+          },
+          {
+            "sample": 9,
+            "cycles": 28125014,
+            "ticks": 394,
+            "observed_hz": 875.5551197236738
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 438,
+            "observed_hz": 875.9996636161292
+          }
+        ],
+        "round": 5,
+        "wall_s": 0.5395,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_05.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250016,
+        "final_ticks": 423,
+        "observed_hz": 845.9995668482218,
+        "error_pct": -15.400043315177822,
+        "cycles_per_tick": 73877.10638297872,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 11377.106382978716,
+        "excess_us_per_tick": 182.03370212765947,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128055,
+            "ticks": 40,
+            "observed_hz": 799.2186838147028
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 83,
+            "observed_hz": 829.998539202571
+          },
+          {
+            "sample": 3,
+            "cycles": 9375012,
+            "ticks": 126,
+            "observed_hz": 839.9989248013762
+          },
+          {
+            "sample": 4,
+            "cycles": 12500017,
+            "ticks": 170,
+            "observed_hz": 849.9988440015721
+          },
+          {
+            "sample": 5,
+            "cycles": 15625014,
+            "ticks": 213,
+            "observed_hz": 851.999236608684
+          },
+          {
+            "sample": 6,
+            "cycles": 18750014,
+            "ticks": 252,
+            "observed_hz": 839.9993728004683
+          },
+          {
+            "sample": 7,
+            "cycles": 21875015,
+            "ticks": 295,
+            "observed_hz": 842.8565648983555
+          },
+          {
+            "sample": 8,
+            "cycles": 25000012,
+            "ticks": 339,
+            "observed_hz": 847.4995932001952
+          },
+          {
+            "sample": 9,
+            "cycles": 28125062,
+            "ticks": 383,
+            "observed_hz": 851.1092348880867
+          },
+          {
+            "sample": 10,
+            "cycles": 31250016,
+            "ticks": 423,
+            "observed_hz": 845.9995668482218
+          }
+        ],
+        "round": 6,
+        "wall_s": 0.5447,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_06.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250008,
+        "final_ticks": 439,
+        "observed_hz": 877.9997752320576,
+        "error_pct": -12.200022476794242,
+        "cycles_per_tick": 71184.5284738041,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8684.528473804094,
+        "excess_us_per_tick": 138.95245558086552,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128167,
+            "ticks": 43,
+            "observed_hz": 859.1293239779078
+          },
+          {
+            "sample": 2,
+            "cycles": 6250013,
+            "ticks": 88,
+            "observed_hz": 879.9981696038072
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 132,
+            "observed_hz": 879.9990613343346
+          },
+          {
+            "sample": 4,
+            "cycles": 12503046,
+            "ticks": 176,
+            "observed_hz": 879.7856138416191
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 220,
+            "observed_hz": 879.999324160519
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 263,
+            "observed_hz": 876.6660588448659
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 307,
+            "observed_hz": 877.1423759676109
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 351,
+            "observed_hz": 877.4995437002373
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 395,
+            "observed_hz": 877.7774656791233
+          },
+          {
+            "sample": 10,
+            "cycles": 31250008,
+            "ticks": 439,
+            "observed_hz": 877.9997752320576
+          }
+        ],
+        "round": 7,
+        "wall_s": 0.5414,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_07.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 434,
+        "observed_hz": 867.9996944641075,
+        "error_pct": -13.200030553589247,
+        "cycles_per_tick": 72004.633640553,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 9504.633640553002,
+        "excess_us_per_tick": 152.07413824884804,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129432,
+            "ticks": 43,
+            "observed_hz": 858.7820409582314
+          },
+          {
+            "sample": 2,
+            "cycles": 6250014,
+            "ticks": 87,
+            "observed_hz": 869.9980512043653
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 130,
+            "observed_hz": 866.6654648905553
+          },
+          {
+            "sample": 4,
+            "cycles": 12500015,
+            "ticks": 174,
+            "observed_hz": 869.9989560012529
+          },
+          {
+            "sample": 5,
+            "cycles": 15625011,
+            "ticks": 217,
+            "observed_hz": 867.9993889284302
+          },
+          {
+            "sample": 6,
+            "cycles": 18753051,
+            "ticks": 261,
+            "observed_hz": 869.8584566319369
+          },
+          {
+            "sample": 7,
+            "cycles": 21875013,
+            "ticks": 304,
+            "observed_hz": 868.5709123921434
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 348,
+            "observed_hz": 869.9995476002352
+          },
+          {
+            "sample": 9,
+            "cycles": 28125012,
+            "ticks": 390,
+            "observed_hz": 866.6662968890466
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 434,
+            "observed_hz": 867.9996944641075
+          }
+        ],
+        "round": 8,
+        "wall_s": 0.5394,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_08.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 440,
+        "observed_hz": 879.9996620801297,
+        "error_pct": -12.000033791987027,
+        "cycles_per_tick": 71022.75454545455,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8522.754545454547,
+        "excess_us_per_tick": 136.36407272727274,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127725,
+            "ticks": 45,
+            "observed_hz": 899.2158837493705
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 89,
+            "observed_hz": 889.9984336027569
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 133,
+            "observed_hz": 886.6657208898977
+          },
+          {
+            "sample": 4,
+            "cycles": 12500014,
+            "ticks": 177,
+            "observed_hz": 884.9990088011101
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 221,
+            "observed_hz": 883.9993210885214
+          },
+          {
+            "sample": 6,
+            "cycles": 18750015,
+            "ticks": 264,
+            "observed_hz": 879.9992960005632
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 308,
+            "observed_hz": 879.9995574859369
+          },
+          {
+            "sample": 8,
+            "cycles": 25000014,
+            "ticks": 352,
+            "observed_hz": 879.999507200276
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 396,
+            "observed_hz": 879.9996871112223
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 440,
+            "observed_hz": 879.9996620801297
+          }
+        ],
+        "round": 9,
+        "wall_s": 0.535,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_09.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250023,
+        "final_ticks": 438,
+        "observed_hz": 875.9993552644745,
+        "error_pct": -12.400064473552549,
+        "cycles_per_tick": 71347.08447488585,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 8847.08447488585,
+        "excess_us_per_tick": 141.5533515981736,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127864,
+            "ticks": 43,
+            "observed_hz": 859.2125488831995
+          },
+          {
+            "sample": 2,
+            "cycles": 6250014,
+            "ticks": 87,
+            "observed_hz": 869.9980512043653
+          },
+          {
+            "sample": 3,
+            "cycles": 9375014,
+            "ticks": 131,
+            "observed_hz": 873.3320291575031
+          },
+          {
+            "sample": 4,
+            "cycles": 12500014,
+            "ticks": 175,
+            "observed_hz": 874.9990200010976
+          },
+          {
+            "sample": 5,
+            "cycles": 15625009,
+            "ticks": 219,
+            "observed_hz": 875.9994954242907
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 263,
+            "observed_hz": 876.6660588448659
+          },
+          {
+            "sample": 7,
+            "cycles": 21875014,
+            "ticks": 307,
+            "observed_hz": 877.1422957717879
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 351,
+            "observed_hz": 877.4995437002373
+          },
+          {
+            "sample": 9,
+            "cycles": 28125013,
+            "ticks": 394,
+            "observed_hz": 875.555150854508
+          },
+          {
+            "sample": 10,
+            "cycles": 31250023,
+            "ticks": 438,
+            "observed_hz": 875.9993552644745
+          }
+        ],
+        "round": 10,
+        "wall_s": 0.5438,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_1000/round_10.uart"
+      }
+    ],
+    "cval_1000": [
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250008,
+        "final_ticks": 500,
+        "observed_hz": 999.9997440000656,
+        "error_pct": -2.559999344384778e-05,
+        "cycles_per_tick": 62500.016,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.01600000000325963,
+        "excess_us_per_tick": 0.000256000000052154,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128048,
+            "ticks": 51,
+            "observed_hz": 1019.0061022081503
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 100,
+            "observed_hz": 999.9982400030976
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 150,
+            "observed_hz": 999.9989333344711
+          },
+          {
+            "sample": 4,
+            "cycles": 12503767,
+            "ticks": 201,
+            "observed_hz": 1004.6972244444414
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 250,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 6,
+            "cycles": 18750006,
+            "ticks": 300,
+            "observed_hz": 999.9996800001024
+          },
+          {
+            "sample": 7,
+            "cycles": 21875042,
+            "ticks": 350,
+            "observed_hz": 999.9980800036864
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 400,
+            "observed_hz": 999.99960000016
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 450,
+            "observed_hz": 999.9996444445709
+          },
+          {
+            "sample": 10,
+            "cycles": 31250008,
+            "ticks": 500,
+            "observed_hz": 999.9997440000656
+          }
+        ],
+        "round": 1,
+        "wall_s": 0.5342,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_01.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250010,
+        "final_ticks": 500,
+        "observed_hz": 999.9996800001024,
+        "error_pct": -3.199998975560447e-05,
+        "cycles_per_tick": 62500.02,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.01999999999679858,
+        "excess_us_per_tick": 0.0003199999999487772,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127074,
+            "ticks": 50,
+            "observed_hz": 999.3367601790044
+          },
+          {
+            "sample": 2,
+            "cycles": 6250027,
+            "ticks": 100,
+            "observed_hz": 999.9956800186624
+          },
+          {
+            "sample": 3,
+            "cycles": 9375009,
+            "ticks": 150,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 4,
+            "cycles": 12500014,
+            "ticks": 200,
+            "observed_hz": 999.9988800012544
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 250,
+            "observed_hz": 999.9992320005898
+          },
+          {
+            "sample": 6,
+            "cycles": 18750012,
+            "ticks": 300,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 350,
+            "observed_hz": 999.99949714311
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 400,
+            "observed_hz": 999.99960000016
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 450,
+            "observed_hz": 999.9996444445709
+          },
+          {
+            "sample": 10,
+            "cycles": 31250010,
+            "ticks": 500,
+            "observed_hz": 999.9996800001024
+          }
+        ],
+        "round": 2,
+        "wall_s": 0.5353,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_02.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250009,
+        "final_ticks": 500,
+        "observed_hz": 999.9997120000829,
+        "error_pct": -2.8799991707728625e-05,
+        "cycles_per_tick": 62500.018,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.017999999996391125,
+        "excess_us_per_tick": 0.000287999999942258,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127169,
+            "ticks": 50,
+            "observed_hz": 999.3064014129073
+          },
+          {
+            "sample": 2,
+            "cycles": 6250008,
+            "ticks": 100,
+            "observed_hz": 999.9987200016384
+          },
+          {
+            "sample": 3,
+            "cycles": 9375009,
+            "ticks": 150,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 200,
+            "observed_hz": 999.99920000064
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 250,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 6,
+            "cycles": 18750009,
+            "ticks": 300,
+            "observed_hz": 999.9995200002304
+          },
+          {
+            "sample": 7,
+            "cycles": 21875009,
+            "ticks": 350,
+            "observed_hz": 999.9995885715979
+          },
+          {
+            "sample": 8,
+            "cycles": 25000009,
+            "ticks": 400,
+            "observed_hz": 999.9996400001296
+          },
+          {
+            "sample": 9,
+            "cycles": 28125108,
+            "ticks": 450,
+            "observed_hz": 999.9961600147456
+          },
+          {
+            "sample": 10,
+            "cycles": 31250009,
+            "ticks": 500,
+            "observed_hz": 999.9997120000829
+          }
+        ],
+        "round": 3,
+        "wall_s": 0.5333,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_03.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250010,
+        "final_ticks": 500,
+        "observed_hz": 999.9996800001024,
+        "error_pct": -3.199998975560447e-05,
+        "cycles_per_tick": 62500.02,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.01999999999679858,
+        "excess_us_per_tick": 0.0003199999999487772,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127190,
+            "ticks": 50,
+            "observed_hz": 999.2996907767036
+          },
+          {
+            "sample": 2,
+            "cycles": 6250010,
+            "ticks": 100,
+            "observed_hz": 999.99840000256
+          },
+          {
+            "sample": 3,
+            "cycles": 9375009,
+            "ticks": 150,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 4,
+            "cycles": 12500012,
+            "ticks": 200,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 5,
+            "cycles": 15625008,
+            "ticks": 250,
+            "observed_hz": 999.9994880002621
+          },
+          {
+            "sample": 6,
+            "cycles": 18750010,
+            "ticks": 300,
+            "observed_hz": 999.9994666669511
+          },
+          {
+            "sample": 7,
+            "cycles": 21875014,
+            "ticks": 350,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 400,
+            "observed_hz": 999.99960000016
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 450,
+            "observed_hz": 999.9996088890418
+          },
+          {
+            "sample": 10,
+            "cycles": 31250010,
+            "ticks": 500,
+            "observed_hz": 999.9996800001024
+          }
+        ],
+        "round": 4,
+        "wall_s": 0.5368,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_04.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250016,
+        "final_ticks": 500,
+        "observed_hz": 999.9994880002621,
+        "error_pct": -5.119997379097185e-05,
+        "cycles_per_tick": 62500.032,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.0319999999992433,
+        "excess_us_per_tick": 0.0005119999999878929,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129075,
+            "ticks": 50,
+            "observed_hz": 998.6976982015452
+          },
+          {
+            "sample": 2,
+            "cycles": 6250025,
+            "ticks": 100,
+            "observed_hz": 999.9960000159999
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 150,
+            "observed_hz": 999.9986133352562
+          },
+          {
+            "sample": 4,
+            "cycles": 12500026,
+            "ticks": 200,
+            "observed_hz": 999.9979200043264
+          },
+          {
+            "sample": 5,
+            "cycles": 15625013,
+            "ticks": 250,
+            "observed_hz": 999.9991680006922
+          },
+          {
+            "sample": 6,
+            "cycles": 18750019,
+            "ticks": 300,
+            "observed_hz": 999.9989866676935
+          },
+          {
+            "sample": 7,
+            "cycles": 21875009,
+            "ticks": 350,
+            "observed_hz": 999.9995885715979
+          },
+          {
+            "sample": 8,
+            "cycles": 25000019,
+            "ticks": 400,
+            "observed_hz": 999.9992400005776
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 450,
+            "observed_hz": 999.9996444445709
+          },
+          {
+            "sample": 10,
+            "cycles": 31250016,
+            "ticks": 500,
+            "observed_hz": 999.9994880002621
+          }
+        ],
+        "round": 5,
+        "wall_s": 0.5424,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_05.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31254347,
+        "final_ticks": 497,
+        "observed_hz": 993.8617498551481,
+        "error_pct": -0.6138250144851894,
+        "cycles_per_tick": 62886.010060362176,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 386.01006036217586,
+        "excess_us_per_tick": 6.176160965794814,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128162,
+            "ticks": 50,
+            "observed_hz": 998.9891827852905
+          },
+          {
+            "sample": 2,
+            "cycles": 6250012,
+            "ticks": 100,
+            "observed_hz": 999.9980800036864
+          },
+          {
+            "sample": 3,
+            "cycles": 9375012,
+            "ticks": 150,
+            "observed_hz": 999.9987200016384
+          },
+          {
+            "sample": 4,
+            "cycles": 12500011,
+            "ticks": 198,
+            "observed_hz": 989.9991288007667
+          },
+          {
+            "sample": 5,
+            "cycles": 15628972,
+            "ticks": 248,
+            "observed_hz": 991.7478897524418
+          },
+          {
+            "sample": 6,
+            "cycles": 18751237,
+            "ticks": 298,
+            "observed_hz": 993.2678041454012
+          },
+          {
+            "sample": 7,
+            "cycles": 21877316,
+            "ticks": 348,
+            "observed_hz": 994.1804561400494
+          },
+          {
+            "sample": 8,
+            "cycles": 25000015,
+            "ticks": 398,
+            "observed_hz": 994.9994030003583
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 448,
+            "observed_hz": 995.5551661828683
+          },
+          {
+            "sample": 10,
+            "cycles": 31254347,
+            "ticks": 497,
+            "observed_hz": 993.8617498551481
+          }
+        ],
+        "round": 6,
+        "wall_s": 0.5454,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_06.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 500,
+        "observed_hz": 999.9996480001239,
+        "error_pct": -3.5199987610212706e-05,
+        "cycles_per_tick": 62500.022,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.021999999997206032,
+        "excess_us_per_tick": 0.0003519999999552965,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3126855,
+            "ticks": 50,
+            "observed_hz": 999.4067521519227
+          },
+          {
+            "sample": 2,
+            "cycles": 6250013,
+            "ticks": 100,
+            "observed_hz": 999.9979200043264
+          },
+          {
+            "sample": 3,
+            "cycles": 9375009,
+            "ticks": 150,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 200,
+            "observed_hz": 999.99920000064
+          },
+          {
+            "sample": 5,
+            "cycles": 15625009,
+            "ticks": 250,
+            "observed_hz": 999.9994240003318
+          },
+          {
+            "sample": 6,
+            "cycles": 18750009,
+            "ticks": 300,
+            "observed_hz": 999.9995200002304
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 350,
+            "observed_hz": 999.99949714311
+          },
+          {
+            "sample": 8,
+            "cycles": 25000009,
+            "ticks": 400,
+            "observed_hz": 999.9996400001296
+          },
+          {
+            "sample": 9,
+            "cycles": 28125008,
+            "ticks": 450,
+            "observed_hz": 999.9997155556365
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 500,
+            "observed_hz": 999.9996480001239
+          }
+        ],
+        "round": 7,
+        "wall_s": 0.5369,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_07.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250009,
+        "final_ticks": 500,
+        "observed_hz": 999.9997120000829,
+        "error_pct": -2.8799991707728625e-05,
+        "cycles_per_tick": 62500.018,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.017999999996391125,
+        "excess_us_per_tick": 0.000287999999942258,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127813,
+            "ticks": 50,
+            "observed_hz": 999.1006495592927
+          },
+          {
+            "sample": 2,
+            "cycles": 6250021,
+            "ticks": 100,
+            "observed_hz": 999.9966400112895
+          },
+          {
+            "sample": 3,
+            "cycles": 9375008,
+            "ticks": 150,
+            "observed_hz": 999.9991466673948
+          },
+          {
+            "sample": 4,
+            "cycles": 12500012,
+            "ticks": 200,
+            "observed_hz": 999.9990400009216
+          },
+          {
+            "sample": 5,
+            "cycles": 15625011,
+            "ticks": 250,
+            "observed_hz": 999.9992960004956
+          },
+          {
+            "sample": 6,
+            "cycles": 18750010,
+            "ticks": 300,
+            "observed_hz": 999.9994666669511
+          },
+          {
+            "sample": 7,
+            "cycles": 21875013,
+            "ticks": 350,
+            "observed_hz": 999.9994057146389
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 400,
+            "observed_hz": 999.9995600001936
+          },
+          {
+            "sample": 9,
+            "cycles": 28125022,
+            "ticks": 450,
+            "observed_hz": 999.9992177783896
+          },
+          {
+            "sample": 10,
+            "cycles": 31250009,
+            "ticks": 500,
+            "observed_hz": 999.9997120000829
+          }
+        ],
+        "round": 8,
+        "wall_s": 0.5392,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_08.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250016,
+        "final_ticks": 500,
+        "observed_hz": 999.9994880002621,
+        "error_pct": -5.119997379097185e-05,
+        "cycles_per_tick": 62500.032,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.0319999999992433,
+        "excess_us_per_tick": 0.0005119999999878929,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128011,
+            "ticks": 50,
+            "observed_hz": 999.0374074771477
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 100,
+            "observed_hz": 999.9982400030976
+          },
+          {
+            "sample": 3,
+            "cycles": 9379009,
+            "ticks": 150,
+            "observed_hz": 999.572556119735
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 200,
+            "observed_hz": 999.99920000064
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 250,
+            "observed_hz": 999.9992320005898
+          },
+          {
+            "sample": 6,
+            "cycles": 18750010,
+            "ticks": 300,
+            "observed_hz": 999.9994666669511
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 350,
+            "observed_hz": 999.99949714311
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 400,
+            "observed_hz": 999.9995600001936
+          },
+          {
+            "sample": 9,
+            "cycles": 28125012,
+            "ticks": 450,
+            "observed_hz": 999.9995733335154
+          },
+          {
+            "sample": 10,
+            "cycles": 31250016,
+            "ticks": 500,
+            "observed_hz": 999.9994880002621
+          }
+        ],
+        "round": 9,
+        "wall_s": 0.5386,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_09.uart"
+      },
+      {
+        "rate_hz": 1000,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250015,
+        "final_ticks": 500,
+        "observed_hz": 999.9995200002304,
+        "error_pct": -4.799997695954516e-05,
+        "cycles_per_tick": 62500.03,
+        "ideal_cycles_per_tick": 62500.0,
+        "excess_cycles_per_tick": 0.029999999998835847,
+        "excess_us_per_tick": 0.00047999999998137353,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127489,
+            "ticks": 50,
+            "observed_hz": 999.2041538755212
+          },
+          {
+            "sample": 2,
+            "cycles": 6250030,
+            "ticks": 100,
+            "observed_hz": 999.9952000230398
+          },
+          {
+            "sample": 3,
+            "cycles": 9375011,
+            "ticks": 150,
+            "observed_hz": 999.9988266680434
+          },
+          {
+            "sample": 4,
+            "cycles": 12500011,
+            "ticks": 200,
+            "observed_hz": 999.9991200007744
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 250,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 6,
+            "cycles": 18750012,
+            "ticks": 300,
+            "observed_hz": 999.9993600004096
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 350,
+            "observed_hz": 999.99949714311
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 400,
+            "observed_hz": 999.9995600001936
+          },
+          {
+            "sample": 9,
+            "cycles": 28125014,
+            "ticks": 450,
+            "observed_hz": 999.99950222247
+          },
+          {
+            "sample": 10,
+            "cycles": 31250015,
+            "ticks": 500,
+            "observed_hz": 999.9995200002304
+          }
+        ],
+        "round": 10,
+        "wall_s": 0.5391,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_1000/round_10.uart"
+      }
+    ],
+    "tval_500": [
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 228,
+        "observed_hz": 455.99982489606725,
+        "error_pct": -8.800035020786549,
+        "cycles_per_tick": 137061.45614035087,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12061.45614035087,
+        "excess_us_per_tick": 192.98329824561392,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127431,
+            "ticks": 22,
+            "observed_hz": 439.65798126321573
+          },
+          {
+            "sample": 2,
+            "cycles": 6250010,
+            "ticks": 45,
+            "observed_hz": 449.999280001152
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 68,
+            "observed_hz": 453.3327047119828
+          },
+          {
+            "sample": 4,
+            "cycles": 12500008,
+            "ticks": 91,
+            "observed_hz": 454.99970880018634
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 114,
+            "observed_hz": 455.9997081601868
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 136,
+            "observed_hz": 453.33301902244017
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 159,
+            "observed_hz": 454.2854650776877
+          },
+          {
+            "sample": 8,
+            "cycles": 25000026,
+            "ticks": 182,
+            "observed_hz": 454.9995268004921
+          },
+          {
+            "sample": 9,
+            "cycles": 28125018,
+            "ticks": 205,
+            "observed_hz": 455.5552640001866
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 228,
+            "observed_hz": 455.99982489606725
+          }
+        ],
+        "round": 1,
+        "wall_s": 0.5368,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_01.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250009,
+        "final_ticks": 228,
+        "observed_hz": 455.99986867203785,
+        "error_pct": -8.800026265592429,
+        "cycles_per_tick": 137061.44298245615,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12061.442982456152,
+        "excess_us_per_tick": 192.98308771929842,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127247,
+            "ticks": 23,
+            "observed_hz": 459.6694792576346
+          },
+          {
+            "sample": 2,
+            "cycles": 6251348,
+            "ticks": 46,
+            "observed_hz": 459.9008085936025
+          },
+          {
+            "sample": 3,
+            "cycles": 9375011,
+            "ticks": 68,
+            "observed_hz": 453.33280142284633
+          },
+          {
+            "sample": 4,
+            "cycles": 12500007,
+            "ticks": 91,
+            "observed_hz": 454.9997452001427
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 114,
+            "observed_hz": 455.9997081601868
+          },
+          {
+            "sample": 6,
+            "cycles": 18750008,
+            "ticks": 137,
+            "observed_hz": 456.66647182230537
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 160,
+            "observed_hz": 457.1426063674845
+          },
+          {
+            "sample": 8,
+            "cycles": 25000012,
+            "ticks": 182,
+            "observed_hz": 454.9997816001048
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 205,
+            "observed_hz": 455.5553935803045
+          },
+          {
+            "sample": 10,
+            "cycles": 31250009,
+            "ticks": 228,
+            "observed_hz": 455.99986867203785
+          }
+        ],
+        "round": 2,
+        "wall_s": 0.5356,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_02.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 229,
+        "observed_hz": 457.99983878405675,
+        "error_pct": -8.400032243188651,
+        "cycles_per_tick": 136462.93013100437,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 11462.930131004367,
+        "excess_us_per_tick": 183.40688209606986,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127210,
+            "ticks": 23,
+            "observed_hz": 459.6749178980625
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 46,
+            "observed_hz": 459.99919040142487
+          },
+          {
+            "sample": 3,
+            "cycles": 9375007,
+            "ticks": 69,
+            "observed_hz": 459.9996565335898
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 91,
+            "observed_hz": 454.9996360002912
+          },
+          {
+            "sample": 5,
+            "cycles": 15625009,
+            "ticks": 114,
+            "observed_hz": 455.9997373441513
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 137,
+            "observed_hz": 456.66635004466394
+          },
+          {
+            "sample": 7,
+            "cycles": 21875010,
+            "ticks": 160,
+            "observed_hz": 457.14264816336083
+          },
+          {
+            "sample": 8,
+            "cycles": 25000029,
+            "ticks": 183,
+            "observed_hz": 457.4994693006156
+          },
+          {
+            "sample": 9,
+            "cycles": 28125012,
+            "ticks": 206,
+            "observed_hz": 457.77758245934257
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 229,
+            "observed_hz": 457.99983878405675
+          }
+        ],
+        "round": 3,
+        "wall_s": 0.5363,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_03.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 228,
+        "observed_hz": 455.99982489606725,
+        "error_pct": -8.800035020786549,
+        "cycles_per_tick": 137061.45614035087,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12061.45614035087,
+        "excess_us_per_tick": 192.98329824561392,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127641,
+            "ticks": 23,
+            "observed_hz": 459.6115730673693
+          },
+          {
+            "sample": 2,
+            "cycles": 6250015,
+            "ticks": 46,
+            "observed_hz": 459.9988960026496
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 68,
+            "observed_hz": 453.3327047119828
+          },
+          {
+            "sample": 4,
+            "cycles": 12500009,
+            "ticks": 91,
+            "observed_hz": 454.99967240023585
+          },
+          {
+            "sample": 5,
+            "cycles": 15625020,
+            "ticks": 114,
+            "observed_hz": 455.9994163207471
+          },
+          {
+            "sample": 6,
+            "cycles": 18750011,
+            "ticks": 137,
+            "observed_hz": 456.66639875571275
+          },
+          {
+            "sample": 7,
+            "cycles": 21875008,
+            "ticks": 160,
+            "observed_hz": 457.1426899592448
+          },
+          {
+            "sample": 8,
+            "cycles": 25000115,
+            "ticks": 183,
+            "observed_hz": 457.49789550968063
+          },
+          {
+            "sample": 9,
+            "cycles": 28125024,
+            "ticks": 205,
+            "observed_hz": 455.55516681514655
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 228,
+            "observed_hz": 455.99982489606725
+          }
+        ],
+        "round": 4,
+        "wall_s": 0.5382,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_04.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250018,
+        "final_ticks": 222,
+        "observed_hz": 443.9997442561473,
+        "error_pct": -11.200051148770536,
+        "cycles_per_tick": 140765.84684684683,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 15765.846846846835,
+        "excess_us_per_tick": 252.25354954954935,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127974,
+            "ticks": 21,
+            "observed_hz": 419.60067443015834
+          },
+          {
+            "sample": 2,
+            "cycles": 6250016,
+            "ticks": 43,
+            "observed_hz": 429.99889920281805
+          },
+          {
+            "sample": 3,
+            "cycles": 9375016,
+            "ticks": 66,
+            "observed_hz": 439.99924906794826
+          },
+          {
+            "sample": 4,
+            "cycles": 12500019,
+            "ticks": 88,
+            "observed_hz": 439.99933120101656
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 111,
+            "observed_hz": 443.99965900826186
+          },
+          {
+            "sample": 6,
+            "cycles": 18750022,
+            "ticks": 133,
+            "observed_hz": 443.3328131561659
+          },
+          {
+            "sample": 7,
+            "cycles": 21875025,
+            "ticks": 156,
+            "observed_hz": 445.7137763271128
+          },
+          {
+            "sample": 8,
+            "cycles": 25000030,
+            "ticks": 178,
+            "observed_hz": 444.9994660006408
+          },
+          {
+            "sample": 9,
+            "cycles": 28125015,
+            "ticks": 199,
+            "observed_hz": 442.22198637049615
+          },
+          {
+            "sample": 10,
+            "cycles": 31250018,
+            "ticks": 222,
+            "observed_hz": 443.9997442561473
+          }
+        ],
+        "round": 5,
+        "wall_s": 0.5481,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_05.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250016,
+        "final_ticks": 225,
+        "observed_hz": 449.999769600118,
+        "error_pct": -10.000046079976403,
+        "cycles_per_tick": 138888.96,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 13888.959999999992,
+        "excess_us_per_tick": 222.22335999999987,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129770,
+            "ticks": 23,
+            "observed_hz": 459.2989261191717
+          },
+          {
+            "sample": 2,
+            "cycles": 6250015,
+            "ticks": 45,
+            "observed_hz": 449.998920002592
+          },
+          {
+            "sample": 3,
+            "cycles": 9375015,
+            "ticks": 67,
+            "observed_hz": 446.66595200114347
+          },
+          {
+            "sample": 4,
+            "cycles": 12500012,
+            "ticks": 90,
+            "observed_hz": 449.99956800041474
+          },
+          {
+            "sample": 5,
+            "cycles": 15625014,
+            "ticks": 112,
+            "observed_hz": 447.9995985923597
+          },
+          {
+            "sample": 6,
+            "cycles": 18750015,
+            "ticks": 135,
+            "observed_hz": 449.999640000288
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 158,
+            "observed_hz": 451.428323787891
+          },
+          {
+            "sample": 8,
+            "cycles": 25000015,
+            "ticks": 180,
+            "observed_hz": 449.999730000162
+          },
+          {
+            "sample": 9,
+            "cycles": 28125012,
+            "ticks": 203,
+            "observed_hz": 451.11091863711914
+          },
+          {
+            "sample": 10,
+            "cycles": 31250016,
+            "ticks": 225,
+            "observed_hz": 449.999769600118
+          }
+        ],
+        "round": 6,
+        "wall_s": 0.5527,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_06.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 228,
+        "observed_hz": 455.99982489606725,
+        "error_pct": -8.800035020786549,
+        "cycles_per_tick": 137061.45614035087,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12061.45614035087,
+        "excess_us_per_tick": 192.98329824561392,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3126936,
+            "ticks": 23,
+            "observed_hz": 459.7151972410052
+          },
+          {
+            "sample": 2,
+            "cycles": 6250014,
+            "ticks": 46,
+            "observed_hz": 459.9989696023081
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 69,
+            "observed_hz": 459.99936213421785
+          },
+          {
+            "sample": 4,
+            "cycles": 12500011,
+            "ticks": 92,
+            "observed_hz": 459.9995952003562
+          },
+          {
+            "sample": 5,
+            "cycles": 15625011,
+            "ticks": 115,
+            "observed_hz": 459.999676160228
+          },
+          {
+            "sample": 6,
+            "cycles": 18750010,
+            "ticks": 137,
+            "observed_hz": 456.666423111241
+          },
+          {
+            "sample": 7,
+            "cycles": 21875009,
+            "ticks": 160,
+            "observed_hz": 457.1426690613019
+          },
+          {
+            "sample": 8,
+            "cycles": 25000012,
+            "ticks": 183,
+            "observed_hz": 457.4997804001054
+          },
+          {
+            "sample": 9,
+            "cycles": 28126798,
+            "ticks": 206,
+            "observed_hz": 457.7485144238601
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 228,
+            "observed_hz": 455.99982489606725
+          }
+        ],
+        "round": 7,
+        "wall_s": 0.5357,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_07.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250010,
+        "final_ticks": 228,
+        "observed_hz": 455.9998540800467,
+        "error_pct": -8.80002918399066,
+        "cycles_per_tick": 137061.44736842104,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12061.447368421039,
+        "excess_us_per_tick": 192.98315789473662,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129576,
+            "ticks": 23,
+            "observed_hz": 459.3273977049926
+          },
+          {
+            "sample": 2,
+            "cycles": 6250017,
+            "ticks": 45,
+            "observed_hz": 449.9987760033293
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 68,
+            "observed_hz": 453.33284977829356
+          },
+          {
+            "sample": 4,
+            "cycles": 12500032,
+            "ticks": 91,
+            "observed_hz": 454.99883520298187
+          },
+          {
+            "sample": 5,
+            "cycles": 15625011,
+            "ticks": 114,
+            "observed_hz": 455.999678976226
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 136,
+            "observed_hz": 453.33301902244017
+          },
+          {
+            "sample": 7,
+            "cycles": 21875011,
+            "ticks": 159,
+            "observed_hz": 454.28548584501283
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 182,
+            "observed_hz": 454.9998180000728
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 205,
+            "observed_hz": 455.5553773827857
+          },
+          {
+            "sample": 10,
+            "cycles": 31250010,
+            "ticks": 228,
+            "observed_hz": 455.9998540800467
+          }
+        ],
+        "round": 8,
+        "wall_s": 0.5369,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_08.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250014,
+        "final_ticks": 227,
+        "observed_hz": 453.9997966080911,
+        "error_pct": -9.200040678381777,
+        "cycles_per_tick": 137665.25991189427,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 12665.259911894274,
+        "excess_us_per_tick": 202.6441585903084,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129514,
+            "ticks": 23,
+            "observed_hz": 459.33649761592375
+          },
+          {
+            "sample": 2,
+            "cycles": 6250011,
+            "ticks": 45,
+            "observed_hz": 449.9992080013939
+          },
+          {
+            "sample": 3,
+            "cycles": 9375014,
+            "ticks": 68,
+            "observed_hz": 453.33265635656653
+          },
+          {
+            "sample": 4,
+            "cycles": 12501743,
+            "ticks": 91,
+            "observed_hz": 454.9365636455653
+          },
+          {
+            "sample": 5,
+            "cycles": 15625023,
+            "ticks": 113,
+            "observed_hz": 451.9993346569794
+          },
+          {
+            "sample": 6,
+            "cycles": 18750012,
+            "ticks": 136,
+            "observed_hz": 453.33304320018567
+          },
+          {
+            "sample": 7,
+            "cycles": 21875014,
+            "ticks": 159,
+            "observed_hz": 454.28542354304324
+          },
+          {
+            "sample": 8,
+            "cycles": 25000024,
+            "ticks": 181,
+            "observed_hz": 452.49956560041704
+          },
+          {
+            "sample": 9,
+            "cycles": 28125016,
+            "ticks": 204,
+            "observed_hz": 453.33307543718377
+          },
+          {
+            "sample": 10,
+            "cycles": 31250014,
+            "ticks": 227,
+            "observed_hz": 453.9997966080911
+          }
+        ],
+        "round": 9,
+        "wall_s": 0.5415,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_09.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250015,
+        "final_ticks": 220,
+        "observed_hz": 439.9997888001014,
+        "error_pct": -12.000042239979724,
+        "cycles_per_tick": 142045.52272727274,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 17045.522727272735,
+        "excess_us_per_tick": 272.7283636363638,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127737,
+            "ticks": 23,
+            "observed_hz": 459.5974661552426
+          },
+          {
+            "sample": 2,
+            "cycles": 6250026,
+            "ticks": 45,
+            "observed_hz": 449.9981280077875
+          },
+          {
+            "sample": 3,
+            "cycles": 9375026,
+            "ticks": 68,
+            "observed_hz": 453.33207609237564
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 91,
+            "observed_hz": 454.9996360002912
+          },
+          {
+            "sample": 5,
+            "cycles": 15625013,
+            "ticks": 113,
+            "observed_hz": 451.9996239363129
+          },
+          {
+            "sample": 6,
+            "cycles": 18750016,
+            "ticks": 135,
+            "observed_hz": 449.9996160003277
+          },
+          {
+            "sample": 7,
+            "cycles": 21875021,
+            "ticks": 156,
+            "observed_hz": 445.7138578289822
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 178,
+            "observed_hz": 444.9997686001203
+          },
+          {
+            "sample": 9,
+            "cycles": 28125020,
+            "ticks": 198,
+            "observed_hz": 439.9996871113336
+          },
+          {
+            "sample": 10,
+            "cycles": 31250015,
+            "ticks": 220,
+            "observed_hz": 439.9997888001014
+          }
+        ],
+        "round": 10,
+        "wall_s": 0.5419,
+        "uart_path": "05-improvements/lab5-cval/results/raw/tval_500/round_10.uart"
+      }
+    ],
+    "cval_500": [
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 250,
+        "observed_hz": 499.99982400006195,
+        "error_pct": -3.5199987610212706e-05,
+        "cycles_per_tick": 125000.044,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.043999999994412065,
+        "excess_us_per_tick": 0.000703999999910593,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127262,
+            "ticks": 25,
+            "observed_hz": 499.638341782684
+          },
+          {
+            "sample": 2,
+            "cycles": 6250012,
+            "ticks": 50,
+            "observed_hz": 499.9990400018432
+          },
+          {
+            "sample": 3,
+            "cycles": 9375012,
+            "ticks": 75,
+            "observed_hz": 499.9993600008192
+          },
+          {
+            "sample": 4,
+            "cycles": 12500011,
+            "ticks": 100,
+            "observed_hz": 499.9995600003872
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 125,
+            "observed_hz": 499.9996160002949
+          },
+          {
+            "sample": 6,
+            "cycles": 18750136,
+            "ticks": 150,
+            "observed_hz": 499.99637335963854
+          },
+          {
+            "sample": 7,
+            "cycles": 21875017,
+            "ticks": 175,
+            "observed_hz": 499.9996114288734
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 200,
+            "observed_hz": 499.99980000008
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 225,
+            "observed_hz": 499.99982222228545
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 250,
+            "observed_hz": 499.99982400006195
+          }
+        ],
+        "round": 1,
+        "wall_s": 0.5376,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_01.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250008,
+        "final_ticks": 250,
+        "observed_hz": 499.9998720000328,
+        "error_pct": -2.559999344384778e-05,
+        "cycles_per_tick": 125000.032,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.03200000000651926,
+        "excess_us_per_tick": 0.000512000000104308,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3126677,
+            "ticks": 25,
+            "observed_hz": 499.7318239140148
+          },
+          {
+            "sample": 2,
+            "cycles": 6250008,
+            "ticks": 50,
+            "observed_hz": 499.9993600008192
+          },
+          {
+            "sample": 3,
+            "cycles": 9375011,
+            "ticks": 75,
+            "observed_hz": 499.9994133340217
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 100,
+            "observed_hz": 499.99960000032
+          },
+          {
+            "sample": 5,
+            "cycles": 15625008,
+            "ticks": 125,
+            "observed_hz": 499.99974400013105
+          },
+          {
+            "sample": 6,
+            "cycles": 18750009,
+            "ticks": 150,
+            "observed_hz": 499.9997600001152
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 175,
+            "observed_hz": 499.9997257144362
+          },
+          {
+            "sample": 8,
+            "cycles": 25000012,
+            "ticks": 200,
+            "observed_hz": 499.9997600001152
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 225,
+            "observed_hz": 499.9998044445209
+          },
+          {
+            "sample": 10,
+            "cycles": 31250008,
+            "ticks": 250,
+            "observed_hz": 499.9998720000328
+          }
+        ],
+        "round": 2,
+        "wall_s": 0.5321,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_02.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250009,
+        "final_ticks": 250,
+        "observed_hz": 499.99985600004146,
+        "error_pct": -2.8799991707728625e-05,
+        "cycles_per_tick": 125000.036,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.03599999999278225,
+        "excess_us_per_tick": 0.000575999999884516,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127503,
+            "ticks": 25,
+            "observed_hz": 499.5998405117437
+          },
+          {
+            "sample": 2,
+            "cycles": 6250010,
+            "ticks": 50,
+            "observed_hz": 499.99920000128
+          },
+          {
+            "sample": 3,
+            "cycles": 9375011,
+            "ticks": 75,
+            "observed_hz": 499.9994133340217
+          },
+          {
+            "sample": 4,
+            "cycles": 12500017,
+            "ticks": 100,
+            "observed_hz": 499.9993200009248
+          },
+          {
+            "sample": 5,
+            "cycles": 15625008,
+            "ticks": 125,
+            "observed_hz": 499.99974400013105
+          },
+          {
+            "sample": 6,
+            "cycles": 18750011,
+            "ticks": 150,
+            "observed_hz": 499.99970666683873
+          },
+          {
+            "sample": 7,
+            "cycles": 21875008,
+            "ticks": 175,
+            "observed_hz": 499.99981714292403
+          },
+          {
+            "sample": 8,
+            "cycles": 25000010,
+            "ticks": 200,
+            "observed_hz": 499.99980000008
+          },
+          {
+            "sample": 9,
+            "cycles": 28125011,
+            "ticks": 225,
+            "observed_hz": 499.9998044445209
+          },
+          {
+            "sample": 10,
+            "cycles": 31250009,
+            "ticks": 250,
+            "observed_hz": 499.99985600004146
+          }
+        ],
+        "round": 3,
+        "wall_s": 0.5347,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_03.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250011,
+        "final_ticks": 250,
+        "observed_hz": 499.99982400006195,
+        "error_pct": -3.5199987610212706e-05,
+        "cycles_per_tick": 125000.044,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.043999999994412065,
+        "excess_us_per_tick": 0.000703999999910593,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127575,
+            "ticks": 25,
+            "observed_hz": 499.5883392084922
+          },
+          {
+            "sample": 2,
+            "cycles": 6250014,
+            "ticks": 50,
+            "observed_hz": 499.99888000250877
+          },
+          {
+            "sample": 3,
+            "cycles": 9375012,
+            "ticks": 75,
+            "observed_hz": 499.9993600008192
+          },
+          {
+            "sample": 4,
+            "cycles": 12500012,
+            "ticks": 100,
+            "observed_hz": 499.9995200004608
+          },
+          {
+            "sample": 5,
+            "cycles": 15625010,
+            "ticks": 125,
+            "observed_hz": 499.9996800002048
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 150,
+            "observed_hz": 499.9996533335737
+          },
+          {
+            "sample": 7,
+            "cycles": 21875013,
+            "ticks": 175,
+            "observed_hz": 499.99970285731945
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 200,
+            "observed_hz": 499.9997400001352
+          },
+          {
+            "sample": 9,
+            "cycles": 28125010,
+            "ticks": 225,
+            "observed_hz": 499.99982222228545
+          },
+          {
+            "sample": 10,
+            "cycles": 31250011,
+            "ticks": 250,
+            "observed_hz": 499.99982400006195
+          }
+        ],
+        "round": 4,
+        "wall_s": 0.5385,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_04.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250014,
+        "final_ticks": 250,
+        "observed_hz": 499.9997760001003,
+        "error_pct": -4.479997993485085e-05,
+        "cycles_per_tick": 125000.056,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.055999999996856786,
+        "excess_us_per_tick": 0.0008959999999497085,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3128110,
+            "ticks": 25,
+            "observed_hz": 499.50289471917546
+          },
+          {
+            "sample": 2,
+            "cycles": 6250016,
+            "ticks": 50,
+            "observed_hz": 499.9987200032768
+          },
+          {
+            "sample": 3,
+            "cycles": 9375017,
+            "ticks": 75,
+            "observed_hz": 499.99909333497743
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 100,
+            "observed_hz": 499.99960000032
+          },
+          {
+            "sample": 5,
+            "cycles": 15625014,
+            "ticks": 125,
+            "observed_hz": 499.9995520004014
+          },
+          {
+            "sample": 6,
+            "cycles": 18750015,
+            "ticks": 150,
+            "observed_hz": 499.99960000032
+          },
+          {
+            "sample": 7,
+            "cycles": 21875019,
+            "ticks": 175,
+            "observed_hz": 499.99956571466294
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 200,
+            "observed_hz": 499.9997800000968
+          },
+          {
+            "sample": 9,
+            "cycles": 28125018,
+            "ticks": 225,
+            "observed_hz": 499.9996800002048
+          },
+          {
+            "sample": 10,
+            "cycles": 31250014,
+            "ticks": 250,
+            "observed_hz": 499.9997760001003
+          }
+        ],
+        "round": 5,
+        "wall_s": 0.5465,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_05.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 250,
+        "observed_hz": 499.99980800007376,
+        "error_pct": -3.839998524881594e-05,
+        "cycles_per_tick": 125000.048,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.04799999999522697,
+        "excess_us_per_tick": 0.0007679999999236315,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3129321,
+            "ticks": 25,
+            "observed_hz": 499.3095946373031
+          },
+          {
+            "sample": 2,
+            "cycles": 6250012,
+            "ticks": 50,
+            "observed_hz": 499.9990400018432
+          },
+          {
+            "sample": 3,
+            "cycles": 9375013,
+            "ticks": 75,
+            "observed_hz": 499.9993066676281
+          },
+          {
+            "sample": 4,
+            "cycles": 12500015,
+            "ticks": 100,
+            "observed_hz": 499.99940000072
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 125,
+            "observed_hz": 499.9996160002949
+          },
+          {
+            "sample": 6,
+            "cycles": 18750027,
+            "ticks": 150,
+            "observed_hz": 499.9992800010368
+          },
+          {
+            "sample": 7,
+            "cycles": 21875013,
+            "ticks": 175,
+            "observed_hz": 499.99970285731945
+          },
+          {
+            "sample": 8,
+            "cycles": 25000013,
+            "ticks": 200,
+            "observed_hz": 499.9997400001352
+          },
+          {
+            "sample": 9,
+            "cycles": 28125013,
+            "ticks": 225,
+            "observed_hz": 499.99976888899573
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 250,
+            "observed_hz": 499.99980800007376
+          }
+        ],
+        "round": 6,
+        "wall_s": 0.5447,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_06.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250010,
+        "final_ticks": 250,
+        "observed_hz": 499.9998400000512,
+        "error_pct": -3.199998975560447e-05,
+        "cycles_per_tick": 125000.04,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.03999999999359716,
+        "excess_us_per_tick": 0.0006399999998975544,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127799,
+            "ticks": 25,
+            "observed_hz": 499.55256076237634
+          },
+          {
+            "sample": 2,
+            "cycles": 6250010,
+            "ticks": 50,
+            "observed_hz": 499.99920000128
+          },
+          {
+            "sample": 3,
+            "cycles": 9375019,
+            "ticks": 75,
+            "observed_hz": 499.99898666872036
+          },
+          {
+            "sample": 4,
+            "cycles": 12500010,
+            "ticks": 100,
+            "observed_hz": 499.99960000032
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 125,
+            "observed_hz": 499.9996160002949
+          },
+          {
+            "sample": 6,
+            "cycles": 18750011,
+            "ticks": 150,
+            "observed_hz": 499.99970666683873
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 175,
+            "observed_hz": 499.9997257144362
+          },
+          {
+            "sample": 8,
+            "cycles": 25000009,
+            "ticks": 200,
+            "observed_hz": 499.9998200000648
+          },
+          {
+            "sample": 9,
+            "cycles": 28125025,
+            "ticks": 225,
+            "observed_hz": 499.9995555559506
+          },
+          {
+            "sample": 10,
+            "cycles": 31250010,
+            "ticks": 250,
+            "observed_hz": 499.9998400000512
+          }
+        ],
+        "round": 7,
+        "wall_s": 0.5381,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_07.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250012,
+        "final_ticks": 250,
+        "observed_hz": 499.99980800007376,
+        "error_pct": -3.839998524881594e-05,
+        "cycles_per_tick": 125000.048,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.04799999999522697,
+        "excess_us_per_tick": 0.0007679999999236315,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127175,
+            "ticks": 25,
+            "observed_hz": 499.65224203954045
+          },
+          {
+            "sample": 2,
+            "cycles": 6250013,
+            "ticks": 50,
+            "observed_hz": 499.9989600021632
+          },
+          {
+            "sample": 3,
+            "cycles": 9375010,
+            "ticks": 75,
+            "observed_hz": 499.99946666723554
+          },
+          {
+            "sample": 4,
+            "cycles": 12500031,
+            "ticks": 100,
+            "observed_hz": 499.9987600030752
+          },
+          {
+            "sample": 5,
+            "cycles": 15625018,
+            "ticks": 125,
+            "observed_hz": 499.99942400066357
+          },
+          {
+            "sample": 6,
+            "cycles": 18750013,
+            "ticks": 150,
+            "observed_hz": 499.9996533335737
+          },
+          {
+            "sample": 7,
+            "cycles": 21875034,
+            "ticks": 175,
+            "observed_hz": 499.9992228583508
+          },
+          {
+            "sample": 8,
+            "cycles": 25000011,
+            "ticks": 200,
+            "observed_hz": 499.9997800000968
+          },
+          {
+            "sample": 9,
+            "cycles": 28125021,
+            "ticks": 225,
+            "observed_hz": 499.9996266669454
+          },
+          {
+            "sample": 10,
+            "cycles": 31250012,
+            "ticks": 250,
+            "observed_hz": 499.99980800007376
+          }
+        ],
+        "round": 8,
+        "wall_s": 0.5357,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_08.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250023,
+        "final_ticks": 250,
+        "observed_hz": 499.9996320002708,
+        "error_pct": -7.359994583566731e-05,
+        "cycles_per_tick": 125000.092,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 0.09200000000419095,
+        "excess_us_per_tick": 0.0014720000000670553,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127847,
+            "ticks": 25,
+            "observed_hz": 499.5448946192061
+          },
+          {
+            "sample": 2,
+            "cycles": 6250018,
+            "ticks": 50,
+            "observed_hz": 499.9985600041472
+          },
+          {
+            "sample": 3,
+            "cycles": 9375015,
+            "ticks": 75,
+            "observed_hz": 499.99920000128
+          },
+          {
+            "sample": 4,
+            "cycles": 12500013,
+            "ticks": 100,
+            "observed_hz": 499.9994800005408
+          },
+          {
+            "sample": 5,
+            "cycles": 15625012,
+            "ticks": 125,
+            "observed_hz": 499.9996160002949
+          },
+          {
+            "sample": 6,
+            "cycles": 18750022,
+            "ticks": 150,
+            "observed_hz": 499.9994133340217
+          },
+          {
+            "sample": 7,
+            "cycles": 21875012,
+            "ticks": 175,
+            "observed_hz": 499.9997257144362
+          },
+          {
+            "sample": 8,
+            "cycles": 25000015,
+            "ticks": 200,
+            "observed_hz": 499.99970000018
+          },
+          {
+            "sample": 9,
+            "cycles": 28125009,
+            "ticks": 225,
+            "observed_hz": 499.9998400000512
+          },
+          {
+            "sample": 10,
+            "cycles": 31250023,
+            "ticks": 250,
+            "observed_hz": 499.9996320002708
+          }
+        ],
+        "round": 9,
+        "wall_s": 0.5422,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_09.uart"
+      },
+      {
+        "rate_hz": 500,
+        "cntfrq_hz": 62500000,
+        "final_cycles": 31250016,
+        "final_ticks": 247,
+        "observed_hz": 493.9997470721295,
+        "error_pct": -1.200050585574104,
+        "cycles_per_tick": 126518.28340080971,
+        "ideal_cycles_per_tick": 125000.0,
+        "excess_cycles_per_tick": 1518.2834008097125,
+        "excess_us_per_tick": 24.2925344129554,
+        "samples": [
+          {
+            "sample": 1,
+            "cycles": 3127427,
+            "ticks": 25,
+            "observed_hz": 499.6119813508037
+          },
+          {
+            "sample": 2,
+            "cycles": 6250015,
+            "ticks": 50,
+            "observed_hz": 499.99880000288
+          },
+          {
+            "sample": 3,
+            "cycles": 9375014,
+            "ticks": 74,
+            "observed_hz": 493.3325966233224
+          },
+          {
+            "sample": 4,
+            "cycles": 12500014,
+            "ticks": 99,
+            "observed_hz": 494.9994456006209
+          },
+          {
+            "sample": 5,
+            "cycles": 15625016,
+            "ticks": 124,
+            "observed_hz": 495.9994920965201
+          },
+          {
+            "sample": 6,
+            "cycles": 18750019,
+            "ticks": 149,
+            "observed_hz": 496.66616337828776
+          },
+          {
+            "sample": 7,
+            "cycles": 21875032,
+            "ticks": 174,
+            "observed_hz": 497.14212989494143
+          },
+          {
+            "sample": 8,
+            "cycles": 25000016,
+            "ticks": 199,
+            "observed_hz": 497.49968160020376
+          },
+          {
+            "sample": 9,
+            "cycles": 28125038,
+            "ticks": 222,
+            "observed_hz": 493.3326667860858
+          },
+          {
+            "sample": 10,
+            "cycles": 31250016,
+            "ticks": 247,
+            "observed_hz": 493.9997470721295
+          }
+        ],
+        "round": 10,
+        "wall_s": 0.5514,
+        "uart_path": "05-improvements/lab5-cval/results/raw/cval_500/round_10.uart"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+__text_start () at /home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/src/bsp/start.S:28
+28	    MRS    x6, CurrentEL // 把系统寄存器 CurrentEL 的值读入到通用寄存器 x6 中
+Breakpoint 1 at 0x40204828: file /home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/src/kernel/tick/prt_tick.c, line 28.
+
+Breakpoint 1, OsTickDispatcher () at /home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/src/kernel/tick/prt_tick.c:28
+28	    intSave = OsIntLock();
+[Before stall] g_uniTicks=0 g_tickCycles=62500 g_nextTickCval=134022 g_tickCatchupSkips=0
+[Injected 10-tick lag] g_nextTickCval=18446744073709060638
+OsHwiDispatch (excType=<optimized out>, excRegs=<optimized out>) at /home/siqi0/cqu-os-course-2026/05-improvements/lab5-cval/src/bsp/prt_exc.c:85
+85	    OsHwiClear(value);
+[After catch-up] g_uniTicks=1 g_nextTickCval=196522 g_tickCatchupSkips=10
+[Inferior 1 (process 1) detached]

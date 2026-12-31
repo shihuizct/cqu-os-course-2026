@@ -1,0 +1,12 @@
+PASS lab1  serial checks
+PASS lab2  serial checks
+PASS lab4  serial checks
+PASS lab5  1000 Hz, observed 876.00 ticks/s
+PASS lab5c  500 Hz, observed 452.00 ticks/s
+PASS lab6  serial checks
+PASS lab6c  serial checks
+PASS lab7  serial checks
+PASS lab7c  serial checks
+PASS lab8  serial checks
+PASS lab10  13 prompts; CR/LF/CRLF, editing, 0/1/271/272, burst
+PASS lab10c  300 bytes: 271 queued, 29 dropped; top recovered

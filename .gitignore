@@ -1,5 +1,7 @@
 # 构建产物
 03-qemu-labs/out/
+04-kp-realboard/out/
+05-improvements/*/out/
 01-kp-source/*/build/
 02-qemu-port/*/build/
 02-qemu-port/out/

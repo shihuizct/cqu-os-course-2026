@@ -1,0 +1,109 @@
+diff -ruN 03-qemu-labs/lab5/src/CMakeLists.txt 05-improvements/lab5-cval/src/CMakeLists.txt
+--- 03-qemu-labs/lab5/src/CMakeLists.txt	2026-12-30 10:33:02.487664111 +0800
++++ 05-improvements/lab5-cval/src/CMakeLists.txt	2026-12-30 14:06:12.016510106 +0800
+@@ -1,5 +1,5 @@
+ cmake_minimum_required(VERSION 3.12)
+-include(../../tools/virt.cmake)
++include(../../../03-qemu-labs/tools/virt.cmake)
+ project(${APP} LANGUAGES C ASM) # 工程名及所用语言
+ set(CMAKE_BUILD_TYPE Debug) # 生成 Debug 版本
+ 
+@@ -13,6 +13,11 @@
+     add_compile_definitions(OS_TICK_PER_SECOND=500)
+ endif()
+ 
++option(USE_CVAL "Use absolute CNTP_CVAL_EL0 reload instead of relative CNTP_TVAL_EL0" OFF)
++if(USE_CVAL)
++    add_compile_definitions(OS_TIMER_USE_CVAL=1)
++endif()
++
+ add_subdirectory(bsp) # 包含子文件夹的内容
+ add_subdirectory(kernel)
+ 
+diff -ruN 03-qemu-labs/lab5/src/bsp/timer.c 05-improvements/lab5-cval/src/bsp/timer.c
+--- 03-qemu-labs/lab5/src/bsp/timer.c	2026-12-30 10:33:02.487664111 +0800
++++ 05-improvements/lab5-cval/src/bsp/timer.c	2026-12-30 14:06:38.911350525 +0800
+@@ -3,6 +3,11 @@
+ #include "os_cpu_armv8.h"
+ 
+ U64 g_timerFrequency;
++#ifdef OS_TIMER_USE_CVAL
++U64 g_tickCycles;
++U64 g_nextTickCval;
++U64 g_tickCatchupSkips;
++#endif
+ // extern void OsGicIntSetConfig(uint32_t interrupt, uint32_t config);
+ // extern void OsGicIntSetPriority(uint32_t interrupt, uint32_t priority);
+ // extern void OsGicEnableInt(U32 intId);
+@@ -24,9 +29,22 @@
+ 
+     OS_EMBED_ASM("MSR CNTP_CTL_EL0, %0" : : "r"(cfgMask) : "memory");
+     PRT_ISB();
++#ifdef OS_TIMER_USE_CVAL
++    U64 now = 0;
++    g_tickCycles = cycle;
++    g_tickCatchupSkips = 0;
++    OS_EMBED_ASM("MRS %0, CNTPCT_EL0" : "=r"(now) : : "memory");
++    g_nextTickCval = now + g_tickCycles;
++    OS_EMBED_ASM("MSR CNTP_CVAL_EL0, %0" : : "r"(g_nextTickCval) : "memory");
++    PRT_ISB();
++#else
+     OS_EMBED_ASM("MSR CNTP_TVAL_EL0, %0" : : "r"(cycle) : "memory", "cc"); //设置中断周期
++#endif
+ 
+     cfgMask = 0x1;
+     OS_EMBED_ASM("MSR CNTP_CTL_EL0, %0" : : "r"(cfgMask) : "memory"); //启用定时器 enable=1, imask=0, istatus= 0,
++#ifdef OS_TIMER_USE_CVAL
++    PRT_ISB();
++#endif
+     OS_EMBED_ASM("MSR DAIFCLR, #2");
+ }
+\ No newline at end of file
+diff -ruN 03-qemu-labs/lab5/src/kernel/tick/prt_tick.c 05-improvements/lab5-cval/src/kernel/tick/prt_tick.c
+--- 03-qemu-labs/lab5/src/kernel/tick/prt_tick.c	2026-12-30 10:33:02.491997445 +0800
++++ 05-improvements/lab5-cval/src/kernel/tick/prt_tick.c	2026-12-30 14:06:38.928432832 +0800
+@@ -5,6 +5,11 @@
+ #include "os_cpu_armv8.h"
+ 
+ extern U64 g_timerFrequency;
++#ifdef OS_TIMER_USE_CVAL
++extern U64 g_tickCycles;
++extern U64 g_nextTickCval;
++extern U64 g_tickCatchupSkips;
++#endif
+ 
+ /* Tick计数 */
+ OS_SEC_BSS U64 g_uniTicks; //src/core/kernel/sys/prt_sys.c
+@@ -22,6 +27,24 @@
+ 
+     intSave = OsIntLock();
+     g_uniTicks++;
++#ifdef OS_TIMER_USE_CVAL
++    /* 按绝对比较值累进重装，消除相对 TVAL 重装导致的中断响应/分发延迟累积 */
++    g_nextTickCval += g_tickCycles;
++
++    U64 now = 0;
++    OS_EMBED_ASM("ISB\nMRS %0, CNTPCT_EL0" : "=r"(now) : : "memory");
++    if ((S64)(now - g_nextTickCval) >= 0) {
++        /* 仅在单次中断滞后超过整周期（如宿主机抢占或调试器暂停）时按相位网格前跳追赶，防止中断风暴 */
++        U64 missed = (U64)(now - g_nextTickCval) / g_tickCycles + 1ULL;
++        g_nextTickCval += missed * g_tickCycles;
++        g_tickCatchupSkips += missed;
++    }
++
++    /* ENABLE=1 时直接更新 CNTP_CVAL_EL0 为未来时刻即可清除 ISTATUS 并重装，无需开关 CNTP_CTL_EL0 */
++    OS_EMBED_ASM("MSR CNTP_CVAL_EL0, %0" : : "r"(g_nextTickCval) : "memory");
++    PRT_ISB();
++    OsIntRestore(intSave);
++#else
+     OsIntRestore(intSave);
+ 
+     U32 cfgMask = 0x0;
+@@ -35,6 +58,7 @@
+     cfgMask = 0x1;
+     OS_EMBED_ASM("MSR CNTP_CTL_EL0, %0" : : "r"(cfgMask) : "memory");
+     PRT_ISB();
++#endif
+ 
+ }
+ 
